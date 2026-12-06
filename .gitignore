@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+*.egg-info/
+dist/
+build/
+.DS_Store
+.idea/
+.vscode/
+# local-only scan lists and scratch files
+.local/
+*.local.txt

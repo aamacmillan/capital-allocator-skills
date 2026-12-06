@@ -1,0 +1,6 @@
+{"currency": "USD", "cash_flow": -4000000, "mode": "bands", "rebalance_to": "target",
+ "holdings": [
+  {"name": "Global equity", "value": 61000000, "target": 0.50, "band": 0.05},
+  {"name": "Investment grade bonds", "value": 22000000, "target": 0.25, "band": 0.04},
+  {"name": "Private equity and VC", "value": 19000000, "target": 0.15, "band": 0.05, "liquid": false},
+  {"name": "Real assets", "value": 8000000, "target": 0.10, "band": 0.03}]}

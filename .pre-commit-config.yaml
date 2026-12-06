@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: lint-skills
+        name: lint skills
+        entry: python tools/lint_skills.py
+        language: python
+        additional_dependencies: [pyyaml]
+        pass_filenames: false
+      - id: pytest
+        name: pytest
+        entry: python -m pytest
+        language: python
+        additional_dependencies: [pytest, pyyaml]
+        pass_filenames: false

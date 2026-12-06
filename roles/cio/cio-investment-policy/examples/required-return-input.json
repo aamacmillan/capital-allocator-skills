@@ -1,0 +1,2 @@
+{"spending_rate": 0.045, "inflation": 0.025, "costs": 0.007, "real_growth": 0.0, "expected_vol": 0.11,
+ "liquidity": {"assets_liquid_30d": 52000000, "annual_outflows": 9000000, "unfunded_commitments_24m": 14000000, "months_required": 24, "stress_haircut": 0.25}}

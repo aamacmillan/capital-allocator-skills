@@ -1,0 +1,12 @@
+{"assets": [
+  {"name": "Global equity", "weight": 0.50, "vol": 0.16},
+  {"name": "Private equity and VC", "weight": 0.15, "vol": 0.25},
+  {"name": "Investment grade bonds", "weight": 0.25, "vol": 0.06},
+  {"name": "Real assets", "weight": 0.10, "vol": 0.12}],
+ "correlation": [[1.0, 0.8, 0.1, 0.5], [0.8, 1.0, 0.0, 0.4], [0.1, 0.0, 1.0, 0.2], [0.5, 0.4, 0.2, 1.0]],
+ "budget": {"Global equity": 0.55, "Private equity and VC": 0.25, "Investment grade bonds": 0.10, "Real assets": 0.10},
+ "tolerance": 0.05,
+ "benchmark": {"Global equity": 0.60, "Investment grade bonds": 0.40},
+ "risk_parity": true,
+ "stress": [{"name": "Equity drawdown with rates down", "shocks": {"Global equity": -0.30, "Private equity and VC": -0.35, "Investment grade bonds": 0.05, "Real assets": -0.15}},
+            {"name": "Inflation shock", "shocks": {"Global equity": -0.15, "Private equity and VC": -0.20, "Investment grade bonds": -0.12, "Real assets": 0.05}}]}

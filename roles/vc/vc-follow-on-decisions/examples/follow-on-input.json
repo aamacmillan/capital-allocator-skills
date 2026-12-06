@@ -1,0 +1,13 @@
+{"currency": "USD",
+ "position": {"ownership": 0.08, "invested": 1000000, "entry_post_money": 12500000},
+ "round": {"pre_money": 45000000, "amount": 15000000, "pool_increase_post": 0.04, "participation": 1.0},
+ "scenarios": [
+  {"name": "Write-off", "prob": 0.40, "exit_equity_value": 0},
+  {"name": "Modest sale", "prob": 0.35, "exit_equity_value": 90000000},
+  {"name": "Strong sale", "prob": 0.20, "exit_equity_value": 300000000},
+  {"name": "Outlier", "prob": 0.05, "exit_equity_value": 1200000000}],
+ "retention_to_exit": 0.70,
+ "hurdle_multiple": 3.0,
+ "reserves": {"initial_check": 1000000, "companies": 25,
+  "rounds": [{"name": "Series A", "graduation_prob": 0.50, "check": 1200000},
+             {"name": "Series B", "graduation_prob": 0.50, "check": 1500000}]}}

@@ -1,0 +1,7 @@
+{"company": "Fictional check: post-money SAFE then Series Seed", "currency": "USD",
+ "holders": [{"name": "Founders", "shares": 9000000}, {"name": "Unissued option pool", "shares": 1000000, "class": "pool"}],
+ "events": [
+  {"type": "safe", "name": "SAFE A", "amount": 1000000, "cap": 10000000},
+  {"type": "priced", "name": "Series Seed", "pre_money": 20000000, "investors": [{"name": "Lead", "amount": 5000000}], "pool_target_post": 0.10}
+ ],
+ "exits": [10000000, 100000000]}

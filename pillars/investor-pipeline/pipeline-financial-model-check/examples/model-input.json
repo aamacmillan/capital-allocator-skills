@@ -1,0 +1,149 @@
+{
+ "currency": "USD",
+ "months": [
+  {
+   "month": "2026-06",
+   "actual": true,
+   "revenue": 60000,
+   "cogs": 16800,
+   "opex": 210000,
+   "financing": 0,
+   "cash_end": 2400000,
+   "customers": 128,
+   "new_customers": 8,
+   "sales_marketing": 64000
+  },
+  {
+   "month": "2026-07",
+   "actual": true,
+   "revenue": 63600,
+   "cogs": 17808,
+   "opex": 210000,
+   "financing": 0,
+   "cash_end": 2235792,
+   "customers": 136,
+   "new_customers": 8,
+   "sales_marketing": 64000
+  },
+  {
+   "month": "2026-08",
+   "actual": true,
+   "revenue": 67416,
+   "cogs": 18876,
+   "opex": 210000,
+   "financing": 0,
+   "cash_end": 2074332,
+   "customers": 144,
+   "new_customers": 8,
+   "sales_marketing": 64000
+  },
+  {
+   "month": "2026-09",
+   "actual": true,
+   "revenue": 71461,
+   "cogs": 20009,
+   "opex": 210000,
+   "financing": 0,
+   "cash_end": 1915784,
+   "customers": 152,
+   "new_customers": 8,
+   "sales_marketing": 64000
+  },
+  {
+   "month": "2026-10",
+   "actual": true,
+   "revenue": 75749,
+   "cogs": 21210,
+   "opex": 210000,
+   "financing": 0,
+   "cash_end": 1760323,
+   "customers": 160,
+   "new_customers": 8,
+   "sales_marketing": 64000
+  },
+  {
+   "month": "2026-11",
+   "actual": true,
+   "revenue": 80294,
+   "cogs": 22482,
+   "opex": 210000,
+   "financing": 0,
+   "cash_end": 1608135,
+   "customers": 168,
+   "new_customers": 8,
+   "sales_marketing": 64000
+  },
+  {
+   "month": "2026-12",
+   "actual": false,
+   "revenue": 91535,
+   "cogs": 10984,
+   "opex": 260000,
+   "financing": 0,
+   "cash_end": 1428686,
+   "customers": 188,
+   "new_customers": 20,
+   "sales_marketing": 90000
+  },
+  {
+   "month": "2027-01",
+   "actual": false,
+   "revenue": 104350,
+   "cogs": 12522,
+   "opex": 260000,
+   "financing": 3000000,
+   "cash_end": 4260514,
+   "customers": 208,
+   "new_customers": 20,
+   "sales_marketing": 90000
+  },
+  {
+   "month": "2027-02",
+   "actual": false,
+   "revenue": 118959,
+   "cogs": 14275,
+   "opex": 260000,
+   "financing": 0,
+   "cash_end": 4105198,
+   "customers": 228,
+   "new_customers": 20,
+   "sales_marketing": 90000
+  },
+  {
+   "month": "2027-03",
+   "actual": false,
+   "revenue": 135613,
+   "cogs": 16274,
+   "opex": 260000,
+   "financing": 0,
+   "cash_end": 4114537,
+   "customers": 248,
+   "new_customers": 20,
+   "sales_marketing": 90000
+  },
+  {
+   "month": "2027-04",
+   "actual": false,
+   "revenue": 154599,
+   "cogs": 18552,
+   "opex": 260000,
+   "financing": 0,
+   "cash_end": 3840584,
+   "customers": 268,
+   "new_customers": 20,
+   "sales_marketing": 90000
+  },
+  {
+   "month": "2027-05",
+   "actual": false,
+   "revenue": 176243,
+   "cogs": 21149,
+   "opex": 260000,
+   "financing": 0,
+   "cash_end": 3735678,
+   "customers": 288,
+   "new_customers": 20,
+   "sales_marketing": 90000
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{"currency": "USD",
+ "fees": {"standard_monthly_fee": 30000, "cash_monthly_fee": 12000, "months": 18},
+ "valuation": {"post_money": 12000000},
+ "risk_premium_multiple": 2.0,
+ "dilution_retained": 0.65,
+ "convertible_accrual": {"cap_post_money": 12000000},
+ "vesting": {"total_shares": 600000, "months": 36, "cliff_months": 6, "as_of_month": 14},
+ "leaver": {"type": "bad", "fmv_per_share": 1.10, "cost_per_share": 0.0001, "bad_unvested": "forfeit", "bad_vested": "lower"}}

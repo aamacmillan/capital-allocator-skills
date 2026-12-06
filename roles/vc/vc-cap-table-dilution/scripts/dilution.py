@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Deterministic multi-round cap table, dilution and exit waterfall model.
+
+Stdlib only. Reads one JSON file, prints a markdown report (or JSON with --json).
+No network access, no file writes except the optional --out path.
+Part of capital-allocator-skills (Apache-2.0). Not legal, tax or investment advice.
+
+Usage:
+  python3 dilution.py model.json            # markdown report to stdout
+  python3 dilution.py model.json --json     # machine-readable result
+  python3 dilution.py model.json --out r.md # also write the report to a file
+
+Event types (applied in order):
+  issue     : issue common shares to a holder, by "shares" or by "pct_post"
+              (holder ends with that % of fully diluted shares after issue).
+  pool      : top up the unissued option pool to "target_pct" of fully diluted.
+  safe      : record a SAFE ("kind": "post" default, or "pre"), with "amount",
+              optional "cap", optional "discount" (0.2 = 20%). Converts at the
+              next priced round.
+  note      : like a SAFE, plus "rate" (simple annual interest) and "years"
+              accrued at conversion. Converts at the next priced round.
+  priced    : priced equity round: "pre_money", "investors" [{name, amount}],
+              optional "pool_target_post" (unissued pool as % of post-money FD),
+              "pool_timing" "pre" (default, the pool shuffle) or "post",
+              "liq_pref" multiple (default 1.0), "participating" (default false).
+Top level: "holders" [{name, shares, class}] with class "common" or "pool"
+(unissued options), "currency", "exits" [exit equity values].
+
+Conventions and limits (state them in any report):
+  * Post-money SAFE follows the YC post-money SAFE: Company Capitalization
+    includes all existing shares, the existing unissued pool and all converting
+    SAFEs/notes, and excludes the pool increase made in the priced round.
+  * Pre-money SAFE cap price = cap / (existing FD shares + new pool shares).
+    Pre-money SAFE wording varies; check the document.
+  * SAFE/note holders convert into the round's preferred series (shadow
+    preferred) with a liquidation preference equal to the amount converted.
+  * Waterfall: all preferred series pari passu, non-participating series
+    convert when converting pays more; participating series take preference
+    plus pro rata share (no participation cap). Unissued pool is excluded
+    from the waterfall. No dividends, no seniority stacks, no ratchets.
+"""
+import argparse, json, sys
+
+def money(x, cur):
+    return f"{cur} {x:,.0f}"
+
+class Model:
+    def __init__(self, spec):
+        self.cur = spec.get("currency", "USD")
+        self.h = {}      # name -> dict(shares, cls, series)
+        self.order = []
+        for x in spec.get("holders", []):
+            self._add(x["name"], float(x["shares"]), x.get("class", "common"), None)
+        self.pending = []   # SAFEs/notes awaiting conversion
+        self.series = []    # dict(name, pref_mult, participating, invested{holder:amt})
+        self.log = []
+        self.warn = []
+
+    def _add(self, name, shares, cls, series):
+        key = name if series is None else f"{name} [{series}]"
+        if key not in self.h:
+            self.h[key] = {"shares": 0.0, "cls": cls, "series": series}
+            self.order.append(key)
+        self.h[key]["shares"] += shares
+        return key
+
+    def fd(self):
+        return sum(v["shares"] for v in self.h.values())
+
+    def unissued_pool(self):
+        return sum(v["shares"] for v in self.h.values() if v["cls"] == "pool")
+
+    def pool_key(self):
+        for k in self.order:
+            if self.h[k]["cls"] == "pool":
+                return k
+        return self._add("Unissued option pool", 0.0, "pool", None)
+
+    def snapshot(self):
+        t = self.fd()
+        return [(k, self.h[k]["shares"], self.h[k]["shares"] / t if t else 0) for k in self.order if self.h[k]["shares"] > 0]
+
+    # ---- events ----
+    def ev_issue(self, e):
+        S = self.fd()
+        if "shares" in e:
+            n = float(e["shares"])
+        else:
+            p = float(e["pct_post"])
+            if not 0 < p < 1:
+                raise ValueError("pct_post must be between 0 and 1")
+            cur = self.h.get(e["holder"], {"shares": 0.0})["shares"]
+            n = (p * S - cur) / (1 - p)
+            if n < 0:
+                raise ValueError(f"{e['holder']} already holds more than {p:.2%}")
+        self._add(e["holder"], n, e.get("class", "common"), None)
+        self.log.append(f"Issue: {n:,.0f} shares to {e['holder']}" + (f" (target {e['pct_post']:.2%} of FD)" if "pct_post" in e else ""))
+
+    def ev_pool(self, e):
+        tgt = float(e["target_pct"]); S = self.fd(); U = self.unissued_pool()
+        n = max(0.0, (tgt * S - U) / (1 - tgt))
+        self.h[self.pool_key()]["shares"] += n
+        self.log.append(f"Pool top-up: {n:,.0f} new shares so unissued pool is {tgt:.2%} of FD")
+
+    def ev_convertible(self, e, is_note):
+        amt = float(e["amount"])
+        if is_note:
+            amt = amt * (1 + float(e.get("rate", 0)) * float(e.get("years", 0)))
+        self.pending.append({"name": e["name"], "holder": e.get("holder", e["name"]), "amount": amt,
+                             "cap": e.get("cap"), "discount": float(e.get("discount", 0) or 0),
+                             "kind": e.get("kind", "post"), "note": is_note})
+        self.log.append(f"{'Note' if is_note else 'SAFE'} recorded: {e['name']} {money(amt, self.cur)}"
+                        + (f", cap {money(float(e['cap']), self.cur)} {e.get('kind','post')}-money" if e.get("cap") else ", uncapped")
+                        + (f", discount {float(e['discount']):.0%}" if e.get("discount") else ""))
+
+    def ev_priced(self, e):
+        pre = float(e["pre_money"]); inv = e["investors"]
+        amount = sum(float(i["amount"]) for i in inv)
+        tgt = e.get("pool_target_post"); timing = e.get("pool_timing", "pre")
+        S0 = self.fd(); U0 = self.unissued_pool()
+        p = pre / S0
+        safes = self.pending
+        for _ in range(500):
+            # converting shares at price p (fixed point on capitalization C)
+            C = S0 + sum(s.get("_sh", 0) for s in safes)
+            P_new = 0.0
+            sh = []
+            for s in safes:
+                prices = [p]  # uncapped, no discount -> round price
+                if s["cap"]:
+                    if s["kind"] == "post":
+                        prices.append(float(s["cap"]) / C)
+                    else:
+                        prices.append(float(s["cap"]) / (S0 + s.get("_pnew", 0)))
+                if s["discount"]:
+                    prices.append((1 - s["discount"]) * p)
+                cp = min(prices)
+                sh.append(s["amount"] / cp)
+            X = sum(sh)
+            if tgt is not None:
+                tgt_f = float(tgt)
+                if timing == "pre":
+                    # T = S0+X+P+N, N = amount/p, p = pre/(S0+X+P) -> N = amount*(S0+X+P)/pre
+                    # U0+P = tgt*T ; T = (S0+X+P)*(1+amount/pre)
+                    k = 1 + amount / pre
+                    P_new = max(0.0, (tgt_f * k * (S0 + X) - U0) / (1 - tgt_f * k))
+                else:
+                    P_new = None  # computed after
+            base = S0 + X + (P_new or 0.0)
+            p_new = pre / base
+            for s, n in zip(safes, sh):
+                s["_sh"] = n; s["_pnew"] = P_new or 0.0
+            if abs(p_new - p) / p < 1e-12:
+                p = p_new; break
+            p = p_new
+        else:
+            self.warn.append(f"{e['name']}: price did not converge")
+        N = amount / p
+        # apply
+        series = {"name": e["name"], "pref": float(e.get("liq_pref", 1.0)),
+                  "participating": bool(e.get("participating", False)), "invested": {}, "price": p}
+        if tgt is not None and timing == "pre" and P_new:
+            self.h[self.pool_key()]["shares"] += P_new
+        for s, n in zip(safes, sh):
+            k = self._add(s["holder"], n, "preferred", e["name"])
+            series["invested"][k] = series["invested"].get(k, 0) + s["amount"]
+            eff = s["amount"] / n
+            self.log.append(f"  converts: {s['name']} {money(s['amount'], self.cur)} -> {n:,.0f} shares at {eff:,.4f} per share")
+        for i in inv:
+            n = float(i["amount"]) / p
+            k = self._add(i["name"], n, "preferred", e["name"])
+            series["invested"][k] = series["invested"].get(k, 0) + float(i["amount"])
+        if tgt is not None and timing == "post":
+            S = self.fd(); U = self.unissued_pool(); tg = float(tgt)
+            P_new = max(0.0, (tg * S - U) / (1 - tg))
+            self.h[self.pool_key()]["shares"] += P_new
+        self.series.append(series)
+        self.pending = []
+        self.log.append(f"Priced round {e['name']}: pre-money {money(pre, self.cur)}, new money {money(amount, self.cur)}, "
+                        f"price {p:,.4f} per share, new investor shares {N:,.0f}"
+                        + (f", pool shares added {P_new:,.0f} ({timing}-money)" if tgt is not None else "")
+                        + f", post-money on FD shares at round price {money(p * self.fd(), self.cur)}")
+
+    def run(self, events):
+        rounds = [("Start", self.snapshot())]
+        for e in events:
+            t = e["type"]
+            if t == "issue": self.ev_issue(e)
+            elif t == "pool": self.ev_pool(e)
+            elif t == "safe": self.ev_convertible(e, False)
+            elif t == "note": self.ev_convertible(e, True)
+            elif t == "priced": self.ev_priced(e)
+            else: raise ValueError(f"unknown event type {t}")
+            rounds.append((e.get("name", t), self.snapshot()))
+        if self.pending:
+            self.warn.append("Unconverted SAFEs/notes remain: " + ", ".join(s["name"] for s in self.pending)
+                             + ". They are not in the share counts above.")
+        return rounds
+
+    def waterfall(self, exit_value):
+        out = {k: 0.0 for k in self.order}
+        outstanding = {k: v["shares"] for k, v in self.h.items() if v["cls"] != "pool"}
+        tot = sum(outstanding.values())
+        convert = {s["name"]: False for s in self.series}
+        for _ in range(len(self.series) + 2):
+            prefs = {s["name"]: (0 if convert[s["name"]] else s["pref"] * sum(s["invested"].values())) for s in self.series}
+            total_pref = sum(prefs.values())
+            scale = min(1.0, exit_value / total_pref) if total_pref else 1.0
+            # who shares in the remainder: common, converted series, participating series
+            def shares_in(k):
+                v = self.h[k]
+                if v["cls"] == "common": return True
+                s = next(x for x in self.series if x["name"] == v["series"])
+                return convert[s["name"]] or s["participating"]
+            part = {k: n for k, n in outstanding.items() if shares_in(k)}
+            ptot = sum(part.values())
+            changed = False
+            for s in self.series:
+                if convert[s["name"]] or s["participating"]:
+                    continue
+                keys = [k for k in outstanding if self.h[k]["series"] == s["name"]]
+                sh = sum(outstanding[k] for k in keys)
+                as_conv = (exit_value - (total_pref - prefs[s["name"]]) * 1) * sh / (ptot + sh) if ptot + sh else 0
+                if as_conv > prefs[s["name"]] * scale:
+                    convert[s["name"]] = True; changed = True
+            if not changed:
+                break
+        prefs = {s["name"]: (0 if convert[s["name"]] else s["pref"] * sum(s["invested"].values())) for s in self.series}
+        total_pref = sum(prefs.values())
+        scale = min(1.0, exit_value / total_pref) if total_pref else 1.0
+        for s in self.series:
+            if prefs[s["name"]]:
+                inv = sum(s["invested"].values())
+                for k, a in s["invested"].items():
+                    out[k] += prefs[s["name"]] * scale * a / inv
+        remainder = max(0.0, exit_value - total_pref)
+        part = {}
+        for k, n in outstanding.items():
+            v = self.h[k]
+            if v["cls"] == "common":
+                part[k] = n
+            else:
+                s = next(x for x in self.series if x["name"] == v["series"])
+                if convert[s["name"]] or s["participating"]:
+                    part[k] = n
+        ptot = sum(part.values())
+        for k, n in part.items():
+            out[k] += remainder * n / ptot if ptot else 0
+        return out, convert
+
+def report(spec):
+    m = Model(spec)
+    rounds = m.run(spec.get("events", []))
+    cur = m.cur
+    L = [f"# Cap table model: {spec.get('company', 'company')}", "",
+         "Deterministic output of dilution.py. Conventions and limits are in the script header. Not legal, tax or investment advice.", ""]
+    L += ["## Events", ""] + [f"- {x}" for x in m.log] + [""]
+    # ownership by round
+    names = m.order
+    L += ["## Fully diluted ownership after each event", ""]
+    hdr = "| Holder | " + " | ".join(r[0] for r in rounds) + " |"
+    L += [hdr, "|" + "---|" * (len(rounds) + 1)]
+    for k in names:
+        row = []
+        for _, snap in rounds:
+            d = {a: c for a, b, c in snap}
+            row.append(f"{d[k]:.2%}" if k in d else "")
+        L.append(f"| {k} | " + " | ".join(row) + " |")
+    L.append("| **Total** | " + " | ".join(f"{sum(c for _,_,c in s):.2%}" for _, s in rounds) + " |")
+    L += ["", "## Final cap table", "", "| Holder | Class | Series | Shares | FD % |", "|---|---|---|---|---|"]
+    for k, n, pct in rounds[-1][1]:
+        v = m.h[k]
+        L.append(f"| {k} | {v['cls']} | {v['series'] or ''} | {n:,.0f} | {pct:.2%} |")
+    L.append(f"| **Total** | | | {m.fd():,.0f} | 100.00% |")
+    res = {"rounds": [{"event": r[0], "ownership": {a: c for a, b, c in r[1]}} for r in rounds],
+           "final_shares": {k: m.h[k]["shares"] for k in names}, "exits": {}}
+    if spec.get("exits") and m.series:
+        L += ["", "## Exit waterfall (pari passu preferred, unissued pool excluded)", ""]
+        ex = [float(x) for x in spec["exits"]]
+        L += ["| Holder | " + " | ".join(money(x, cur) for x in ex) + " |", "|" + "---|" * (len(ex) + 1)]
+        cols = [m.waterfall(x) for x in ex]
+        for k in names:
+            if m.h[k]["cls"] == "pool": continue
+            L.append(f"| {k} | " + " | ".join(f"{money(c[0][k], cur)} ({c[0][k]/x:.1%})" for c, x in zip(cols, ex)) + " |")
+        L.append("| Series converting to common | " + " | ".join(", ".join(n for n, v in c[1].items() if v) or "none" for c in cols) + " |")
+        for c, x in zip(cols, ex):
+            res["exits"][str(x)] = c[0]
+            s = sum(c[0].values())
+            if abs(s - x) > max(1.0, 1e-9 * x):
+                m.warn.append(f"Waterfall at {x:,.0f} sums to {s:,.0f}")
+    # checks
+    for name, snap in rounds:
+        t = sum(c for _, _, c in snap)
+        if abs(t - 1) > 1e-9 and snap:
+            m.warn.append(f"Ownership after {name} sums to {t:.6f}")
+    L += ["", "## Checks", ""] + ([f"- WARNING: {w}" for w in m.warn] or ["- Every ownership column sums to 100%. Every waterfall column sums to the exit value."])
+    res["warnings"] = m.warn
+    return "\n".join(L) + "\n", res
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("model"); ap.add_argument("--json", action="store_true"); ap.add_argument("--out")
+    a = ap.parse_args(argv)
+    with open(a.model) as f:
+        spec = json.load(f)
+    md, res = report(spec)
+    if a.out:
+        with open(a.out, "w") as f:
+            f.write(md)
+    print(json.dumps(res, indent=2) if a.json else md)
+    return 1 if res["warnings"] else 0
+
+if __name__ == "__main__":
+    sys.exit(main())

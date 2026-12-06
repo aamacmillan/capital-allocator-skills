@@ -1,0 +1,15 @@
+investor,stage,furthest_stage,last_touch,expected_check,owner
+Fictional Fund A,term_sheet,term_sheet,2026-11-27,1500000,CEO
+Fictional Fund B,diligence,diligence,2026-11-20,1000000,CEO
+Fictional Fund C,partner_meeting,partner_meeting,2026-11-25,750000,CFO
+Fictional Fund D,first_meeting,first_meeting,2026-11-10,500000,CEO
+Fictional Fund E,first_meeting,first_meeting,2026-11-26,500000,CFO
+Fictional Angel F,committed,committed,2026-11-24,100000,CEO
+Fictional Fund G,intro_requested,intro_requested,2026-11-12,750000,CEO
+Fictional Fund H,qualified,qualified,2026-11-01,1000000,CFO
+Fictional Fund I,passed,partner_meeting,2026-11-15,0,CEO
+Fictional Fund J,passed,first_meeting,2026-11-05,0,CFO
+Fictional Fund K,passed,first_meeting,2026-10-29,0,CEO
+Fictional Fund L,passed,intro_requested,2026-10-20,0,CEO
+Fictional Fund M,identified,identified,2026-11-02,500000,CFO
+Fictional Fund N,passed,diligence,2026-11-18,0,CEO

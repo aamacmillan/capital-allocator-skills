@@ -1,0 +1,11 @@
+[project]
+name = "capital-allocator-skills"
+version = "0.1.0"
+description = "Agent skills for capital allocators and founders, with tested scripts"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [{name = "Anna A. MacMillan"}]
+
+[tool.pytest.ini_options]
+addopts = "-q --import-mode=importlib"
+testpaths = ["roles", "pillars", "shared", "tests"]

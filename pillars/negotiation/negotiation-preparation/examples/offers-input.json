@@ -1,0 +1,10 @@
+{"currency": "USD",
+ "company": {"common_shares": 9000000, "existing_pool": 600000},
+ "offers": [
+  {"name": "Fund X: higher headline", "pre_money": 24000000, "amount": 6000000, "pool_target_post": 0.15, "pool_timing": "pre", "liq_pref": 1.0, "participating": true, "participation_cap": 3.0},
+  {"name": "Fund Y: cleaner terms", "pre_money": 21000000, "amount": 6000000, "pool_target_post": 0.10, "pool_timing": "pre", "liq_pref": 1.0, "participating": false}],
+ "exits": [20000000, 60000000, 200000000],
+ "zopa": {"our_walk_away": 18000000, "our_target": 24000000, "their_estimated_walk_away": 22000000, "their_opening": 16000000, "higher_is_better_for_us": true},
+ "scorecard": {"issues": {"economics": 0.4, "control": 0.3, "speed_and_certainty": 0.2, "partner_fit": 0.1},
+               "packages": {"Fund X": {"economics": 6, "control": 5, "speed_and_certainty": 7, "partner_fit": 6},
+                            "Fund Y": {"economics": 7, "control": 8, "speed_and_certainty": 6, "partner_fit": 8}}}}

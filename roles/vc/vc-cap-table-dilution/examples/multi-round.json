@@ -1,0 +1,11 @@
+{"company": "Fictional Harbourline Analytics: pre-seed to Series A", "currency": "USD",
+ "holders": [{"name": "Founder A", "shares": 4500000}, {"name": "Founder B", "shares": 3500000}, {"name": "Unissued option pool", "shares": 0, "class": "pool"}],
+ "events": [
+  {"type": "issue", "name": "Operator co-founder grant", "holder": "Operator co-founder", "pct_post": 0.10},
+  {"type": "pool", "name": "Pre-seed pool", "target_pct": 0.08},
+  {"type": "safe", "name": "Angel SAFE", "amount": 750000, "cap": 6000000, "discount": 0.20},
+  {"type": "note", "name": "Bridge note", "amount": 250000, "cap": 8000000, "discount": 0.15, "rate": 0.08, "years": 1.0},
+  {"type": "priced", "name": "Seed", "pre_money": 12000000, "investors": [{"name": "Seed lead", "amount": 2500000}, {"name": "Seed others", "amount": 500000}], "pool_target_post": 0.12, "pool_timing": "pre"},
+  {"type": "priced", "name": "Series A", "pre_money": 40000000, "investors": [{"name": "A lead", "amount": 10000000}], "pool_target_post": 0.12, "liq_pref": 1.0, "participating": false}
+ ],
+ "exits": [15000000, 60000000, 250000000]}
