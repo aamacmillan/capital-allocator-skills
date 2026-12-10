@@ -37,7 +37,7 @@ Always for more than one instrument or round. By hand only for a single priced r
 - Discount: price = (1 - discount) x round price. The holder gets the lower of the cap price and the discount price.
 - Notes: amount converting = principal x (1 + rate x years), simple interest unless the note says otherwise.
 - Waterfall: preferred series pari passu; non-participating series convert when that pays more; participating series take the preference plus a pro rata share (no cap in the script). Unissued pool excluded. No dividends, seniority stacks or ratchets; adjust by hand if the documents include them.
-- SAFE/note shadow preferred: 1.0x preference on the amount converted (principal plus accrued interest for notes), whatever the round's `liq_pref`. Override with `safe_liq_pref` on the priced event for all converting instruments, or `liq_pref` on the individual safe/note event (instrument level wins). New money keeps the round's `liq_pref`.
+- SAFE/note shadow preferred: 1.0x preference on the amount converted (principal plus accrued interest for notes), whatever the round's `liq_pref`. Override with `safe_liq_pref` on the priced event for all converting instruments, or `liq_pref` on the individual safe/note event (instrument level wins). New money keeps the round's `liq_pref`. Example: `examples/safe-preference-2x-round.json` (a 1.0x SAFE converting in a 2.0x round).
 
 ## Checklist
 

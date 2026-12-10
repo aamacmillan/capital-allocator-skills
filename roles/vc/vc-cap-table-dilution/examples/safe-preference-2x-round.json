@@ -1,0 +1,13 @@
+{
+  "company": "Fictional Northgate Labs",
+  "currency": "USD",
+  "holders": [
+    {"name": "Founder", "shares": 8000000}
+  ],
+  "events": [
+    {"type": "safe", "name": "Seed SAFE", "holder": "Seed Fund", "amount": 1000000, "cap": 8000000, "kind": "post"},
+    {"type": "priced", "name": "A", "pre_money": 8000000,
+     "investors": [{"name": "Series A Lead", "amount": 2000000}], "liq_pref": 2.0}
+  ],
+  "exits": [6000000, 20000000]
+}

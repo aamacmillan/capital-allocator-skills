@@ -202,3 +202,43 @@ def test_waterfall_unchanged_when_round_liq_pref_is_one():
     assert col["S [A]"] == pytest.approx(1_000_000)
     assert col["VC [A]"] == pytest.approx(2_000_000)
     assert col["F"] == pytest.approx(3_000_000)
+
+
+def test_same_holder_safe_and_new_money_preferences_add():
+    # A SAFE holder that also invests new money in the same round keeps both
+    # preferences: 1.0x on the SAFE amount plus the round's 2.0x on the new money.
+    spec = {"holders": [{"name": "F", "shares": 8_000_000}],
+            "events": [{"type": "safe", "name": "S", "holder": "Seed Fund", "amount": 1_000_000, "cap": 8_000_000},
+                       {"type": "priced", "name": "A", "pre_money": 8_000_000,
+                        "investors": [{"name": "Seed Fund", "amount": 1_000_000}], "liq_pref": 2.0}],
+            "exits": [4_000_000]}
+    _, res = dil.report(spec)
+    col = res["exits"]["4000000.0"]
+    assert col["Seed Fund [A]"] == pytest.approx(3_000_000)
+    assert sum(col.values()) == pytest.approx(4_000_000)
+    assert res["warnings"] == []
+
+
+def test_same_holder_two_safes_weight_preferences():
+    # Two SAFEs into the same holder key with different instrument-level
+    # multiples: 1.0x and 3.0x on equal amounts.
+    spec = {"holders": [{"name": "F", "shares": 8_000_000}],
+            "events": [{"type": "safe", "name": "S1", "holder": "Seed Fund", "amount": 1_000_000, "cap": 8_000_000, "liq_pref": 1.0},
+                       {"type": "safe", "name": "S2", "holder": "Seed Fund", "amount": 1_000_000, "cap": 8_000_000, "liq_pref": 3.0},
+                       {"type": "priced", "name": "A", "pre_money": 8_000_000,
+                        "investors": [{"name": "VC", "amount": 2_000_000}]}],
+            "exits": [10_000_000]}
+    _, res = dil.report(spec)
+    col = res["exits"]["10000000.0"]
+    assert col["Seed Fund [A]"] == pytest.approx(4_000_000)
+    assert col["VC [A]"] == pytest.approx(2_000_000)
+    assert sum(col.values()) == pytest.approx(10_000_000)
+
+
+def test_safe_preference_example_2x_round():
+    spec = load("safe-preference-2x-round.json")
+    _, res = dil.report(spec)
+    col = res["exits"]["6000000.0"]
+    assert col["Seed Fund [A]"] == pytest.approx(1_000_000)
+    assert col["Series A Lead [A]"] == pytest.approx(4_000_000)
+    assert res["warnings"] == []

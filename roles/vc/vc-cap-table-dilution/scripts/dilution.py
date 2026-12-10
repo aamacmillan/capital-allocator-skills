@@ -168,21 +168,22 @@ class Model:
         safe_pref = float(e.get("safe_liq_pref", 1.0))
         series = {"name": e["name"], "pref": float(e.get("liq_pref", 1.0)),
                   "participating": bool(e.get("participating", False)), "invested": {},
-                  "pref_by_holder": {}, "price": p}
+                  "pref_amount_by_holder": {}, "price": p}
         if tgt is not None and timing == "pre" and P_new:
             self.h[self.pool_key()]["shares"] += P_new
         for s, n in zip(safes, sh):
             k = self._add(s["holder"], n, "preferred", e["name"])
             series["invested"][k] = series["invested"].get(k, 0) + s["amount"]
             # instrument-level liq_pref wins over the round's safe_liq_pref, then the 1.0x default
-            series["pref_by_holder"][k] = float(s["liq_pref"]) if s.get("liq_pref") is not None else safe_pref
+            mult = float(s["liq_pref"]) if s.get("liq_pref") is not None else safe_pref
+            series["pref_amount_by_holder"][k] = series["pref_amount_by_holder"].get(k, 0) + mult * s["amount"]
             eff = s["amount"] / n
             self.log.append(f"  converts: {s['name']} {money(s['amount'], self.cur)} -> {n:,.0f} shares at {eff:,.4f} per share")
         for i in inv:
             n = float(i["amount"]) / p
             k = self._add(i["name"], n, "preferred", e["name"])
             series["invested"][k] = series["invested"].get(k, 0) + float(i["amount"])
-            series["pref_by_holder"][k] = series["pref"]
+            series["pref_amount_by_holder"][k] = series["pref_amount_by_holder"].get(k, 0) + series["pref"] * float(i["amount"])
         if tgt is not None and timing == "post":
             S = self.fd(); U = self.unissued_pool(); tg = float(tgt)
             P_new = max(0.0, (tg * S - U) / (1 - tg))
@@ -211,8 +212,10 @@ class Model:
         return rounds
 
     def series_pref(self, s):
-        "Total liquidation preference of a series, using each holder's own multiple."
-        return sum(s.get("pref_by_holder", {}).get(k, s["pref"]) * a for k, a in s["invested"].items())
+        "Total liquidation preference of a series: the sum of each holder's preference amount."
+        if "pref_amount_by_holder" in s:
+            return sum(s["pref_amount_by_holder"].values())
+        return s["pref"] * sum(s["invested"].values())
 
     def waterfall(self, exit_value):
         out = {k: 0.0 for k in self.order}
@@ -248,7 +251,7 @@ class Model:
         for s in self.series:
             if prefs[s["name"]]:
                 for k, a in s["invested"].items():
-                    out[k] += s.get("pref_by_holder", {}).get(k, s["pref"]) * a * scale
+                    out[k] += s.get("pref_amount_by_holder", {}).get(k, s["pref"] * a) * scale
         remainder = max(0.0, exit_value - total_pref)
         part = {}
         for k, n in outstanding.items():
