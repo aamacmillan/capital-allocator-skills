@@ -123,3 +123,82 @@ def test_pre_money_safe_uses_pre_money_capitalization():
     m.run(spec["events"])
     # cap price = 10m / 10m existing FD shares = 1.00, so 1,000,000 shares
     assert m.h["S [A]"]["shares"] == pytest.approx(1_000_000)
+
+
+def _safe_round(liq_pref, participating):
+    return {"holders": [{"name": "F", "shares": 8_000_000}],
+            "events": [{"type": "safe", "name": "S", "amount": 1_000_000, "cap": 8_000_000},
+                       {"type": "priced", "name": "A", "pre_money": 8_000_000,
+                        "investors": [{"name": "VC", "amount": 2_000_000}],
+                        "liq_pref": liq_pref, "participating": participating}],
+            "exits": [6_000_000]}
+
+
+def test_safe_gets_one_x_preference_not_round_multiple():
+    # Regression: converted SAFEs used to inherit the round's liq_pref (2x here).
+    # Shadow preferred carries a 1.0x preference on the amount converted.
+    _, res = dil.report(_safe_round(2.0, False))
+    col = res["exits"]["6000000.0"]
+    assert col["S [A]"] == pytest.approx(1_000_000)
+    assert col["VC [A]"] == pytest.approx(4_000_000)
+    assert col["F"] == pytest.approx(1_000_000)
+
+
+def test_safe_gets_one_x_plus_pro_rata_in_participating_round():
+    _, res = dil.report(_safe_round(2.0, True))
+    col = res["exits"]["6000000.0"]
+    assert col["S [A]"] == pytest.approx(1_100_000)  # 1x preference + 10% of the 1m remainder
+    assert col["VC [A]"] == pytest.approx(4_200_000)  # 2x preference + 20% of the remainder
+    assert col["F"] == pytest.approx(700_000)
+
+
+def test_note_gets_one_x_principal_plus_interest():
+    spec = {"holders": [{"name": "F", "shares": 1_000_000}],
+            "events": [{"type": "note", "name": "N", "amount": 100_000, "rate": 0.08, "years": 1.5},
+                       {"type": "priced", "name": "S", "pre_money": 5_000_000,
+                        "investors": [{"name": "VC", "amount": 1_000_000}], "liq_pref": 2.0}],
+            "exits": [3_000_000]}
+    _, res = dil.report(spec)
+    col = res["exits"]["3000000.0"]
+    assert col["N [S]"] == pytest.approx(112_000)  # 1x principal + interest, not 2x
+    assert col["VC [S]"] == pytest.approx(2_000_000)
+    assert col["F"] == pytest.approx(888_000)
+
+
+def test_safe_liq_pref_round_and_instrument_overrides():
+    spec = {"holders": [{"name": "F", "shares": 8_000_000}],
+            "events": [{"type": "safe", "name": "S1", "amount": 1_000_000, "cap": 8_000_000},
+                       {"type": "safe", "name": "S2", "amount": 1_000_000, "cap": 8_000_000, "liq_pref": 3.0},
+                       {"type": "priced", "name": "A", "pre_money": 8_000_000,
+                        "investors": [{"name": "VC", "amount": 2_000_000}],
+                        "liq_pref": 1.5, "safe_liq_pref": 2.0}],
+            "exits": [10_000_000]}
+    _, res = dil.report(spec)
+    col = res["exits"]["10000000.0"]
+    assert col["S1 [A]"] == pytest.approx(2_000_000)  # round-level safe_liq_pref
+    assert col["S2 [A]"] == pytest.approx(3_000_000)  # instrument-level liq_pref wins
+    assert col["VC [A]"] == pytest.approx(3_000_000)  # new money keeps the round's liq_pref
+    assert col["F"] == pytest.approx(2_000_000)
+
+
+def test_waterfall_sums_to_exit_with_mixed_preference_multiples():
+    spec = {"holders": [{"name": "F", "shares": 8_000_000}],
+            "events": [{"type": "safe", "name": "S1", "amount": 1_000_000, "cap": 8_000_000},
+                       {"type": "safe", "name": "S2", "amount": 1_000_000, "cap": 8_000_000, "liq_pref": 3.0},
+                       {"type": "priced", "name": "A", "pre_money": 8_000_000,
+                        "investors": [{"name": "VC", "amount": 2_000_000}],
+                        "liq_pref": 1.5, "safe_liq_pref": 2.0, "participating": True}],
+            "exits": [1_000_000, 12_000_000, 40_000_000]}
+    _, res = dil.report(spec)
+    for x, col in res["exits"].items():
+        assert sum(col.values()) == pytest.approx(float(x))
+    assert res["warnings"] == []
+
+
+def test_waterfall_unchanged_when_round_liq_pref_is_one():
+    # With liq_pref 1.0 every holder's multiple is 1.0, matching the pre-fix arithmetic.
+    _, res = dil.report(_safe_round(1.0, False))
+    col = res["exits"]["6000000.0"]
+    assert col["S [A]"] == pytest.approx(1_000_000)
+    assert col["VC [A]"] == pytest.approx(2_000_000)
+    assert col["F"] == pytest.approx(3_000_000)

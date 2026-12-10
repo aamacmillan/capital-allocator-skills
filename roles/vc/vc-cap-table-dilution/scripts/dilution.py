@@ -15,14 +15,17 @@ Event types (applied in order):
               (holder ends with that % of fully diluted shares after issue).
   pool      : top up the unissued option pool to "target_pct" of fully diluted.
   safe      : record a SAFE ("kind": "post" default, or "pre"), with "amount",
-              optional "cap", optional "discount" (0.2 = 20%). Converts at the
-              next priced round.
+              optional "cap", optional "discount" (0.2 = 20%), optional
+              "liq_pref" (preference multiple on the amount converted for this
+              instrument; default 1.0). Converts at the next priced round.
   note      : like a SAFE, plus "rate" (simple annual interest) and "years"
               accrued at conversion. Converts at the next priced round.
   priced    : priced equity round: "pre_money", "investors" [{name, amount}],
               optional "pool_target_post" (unissued pool as % of post-money FD),
               "pool_timing" "pre" (default, the pool shuffle) or "post",
-              "liq_pref" multiple (default 1.0), "participating" (default false).
+              "liq_pref" multiple for new money (default 1.0), "safe_liq_pref"
+              multiple for SAFEs/notes converting in the round (default 1.0; an
+              instrument's own "liq_pref" wins), "participating" (default false).
 Top level: "holders" [{name, shares, class}] with class "common" or "pool"
 (unissued options), "currency", "exits" [exit equity values].
 
@@ -33,7 +36,11 @@ Conventions and limits (state them in any report):
   * Pre-money SAFE cap price = cap / (existing FD shares + new pool shares).
     Pre-money SAFE wording varies; check the document.
   * SAFE/note holders convert into the round's preferred series (shadow
-    preferred) with a liquidation preference equal to the amount converted.
+    preferred) with a liquidation preference of 1.0x the amount converted
+    (principal plus accrued interest for notes), whatever the round's
+    "liq_pref". Override with "safe_liq_pref" on the priced event for all
+    converting instruments, or "liq_pref" on the individual safe/note event
+    (instrument level wins). New money keeps the round's "liq_pref".
   * Waterfall: all preferred series pari passu, non-participating series
     convert when converting pays more; participating series take preference
     plus pro rata share (no participation cap). Unissued pool is excluded
@@ -108,7 +115,8 @@ class Model:
             amt = amt * (1 + float(e.get("rate", 0)) * float(e.get("years", 0)))
         self.pending.append({"name": e["name"], "holder": e.get("holder", e["name"]), "amount": amt,
                              "cap": e.get("cap"), "discount": float(e.get("discount", 0) or 0),
-                             "kind": e.get("kind", "post"), "note": is_note})
+                             "kind": e.get("kind", "post"), "note": is_note,
+                             "liq_pref": e.get("liq_pref")})
         self.log.append(f"{'Note' if is_note else 'SAFE'} recorded: {e['name']} {money(amt, self.cur)}"
                         + (f", cap {money(float(e['cap']), self.cur)} {e.get('kind','post')}-money" if e.get("cap") else ", uncapped")
                         + (f", discount {float(e['discount']):.0%}" if e.get("discount") else ""))
@@ -157,19 +165,24 @@ class Model:
             self.warn.append(f"{e['name']}: price did not converge")
         N = amount / p
         # apply
+        safe_pref = float(e.get("safe_liq_pref", 1.0))
         series = {"name": e["name"], "pref": float(e.get("liq_pref", 1.0)),
-                  "participating": bool(e.get("participating", False)), "invested": {}, "price": p}
+                  "participating": bool(e.get("participating", False)), "invested": {},
+                  "pref_by_holder": {}, "price": p}
         if tgt is not None and timing == "pre" and P_new:
             self.h[self.pool_key()]["shares"] += P_new
         for s, n in zip(safes, sh):
             k = self._add(s["holder"], n, "preferred", e["name"])
             series["invested"][k] = series["invested"].get(k, 0) + s["amount"]
+            # instrument-level liq_pref wins over the round's safe_liq_pref, then the 1.0x default
+            series["pref_by_holder"][k] = float(s["liq_pref"]) if s.get("liq_pref") is not None else safe_pref
             eff = s["amount"] / n
             self.log.append(f"  converts: {s['name']} {money(s['amount'], self.cur)} -> {n:,.0f} shares at {eff:,.4f} per share")
         for i in inv:
             n = float(i["amount"]) / p
             k = self._add(i["name"], n, "preferred", e["name"])
             series["invested"][k] = series["invested"].get(k, 0) + float(i["amount"])
+            series["pref_by_holder"][k] = series["pref"]
         if tgt is not None and timing == "post":
             S = self.fd(); U = self.unissued_pool(); tg = float(tgt)
             P_new = max(0.0, (tg * S - U) / (1 - tg))
@@ -197,13 +210,17 @@ class Model:
                              + ". They are not in the share counts above.")
         return rounds
 
+    def series_pref(self, s):
+        "Total liquidation preference of a series, using each holder's own multiple."
+        return sum(s.get("pref_by_holder", {}).get(k, s["pref"]) * a for k, a in s["invested"].items())
+
     def waterfall(self, exit_value):
         out = {k: 0.0 for k in self.order}
         outstanding = {k: v["shares"] for k, v in self.h.items() if v["cls"] != "pool"}
         tot = sum(outstanding.values())
         convert = {s["name"]: False for s in self.series}
         for _ in range(len(self.series) + 2):
-            prefs = {s["name"]: (0 if convert[s["name"]] else s["pref"] * sum(s["invested"].values())) for s in self.series}
+            prefs = {s["name"]: (0 if convert[s["name"]] else self.series_pref(s)) for s in self.series}
             total_pref = sum(prefs.values())
             scale = min(1.0, exit_value / total_pref) if total_pref else 1.0
             # who shares in the remainder: common, converted series, participating series
@@ -225,14 +242,13 @@ class Model:
                     convert[s["name"]] = True; changed = True
             if not changed:
                 break
-        prefs = {s["name"]: (0 if convert[s["name"]] else s["pref"] * sum(s["invested"].values())) for s in self.series}
+        prefs = {s["name"]: (0 if convert[s["name"]] else self.series_pref(s)) for s in self.series}
         total_pref = sum(prefs.values())
         scale = min(1.0, exit_value / total_pref) if total_pref else 1.0
         for s in self.series:
             if prefs[s["name"]]:
-                inv = sum(s["invested"].values())
                 for k, a in s["invested"].items():
-                    out[k] += prefs[s["name"]] * scale * a / inv
+                    out[k] += s.get("pref_by_holder", {}).get(k, s["pref"]) * a * scale
         remainder = max(0.0, exit_value - total_pref)
         part = {}
         for k, n in outstanding.items():
