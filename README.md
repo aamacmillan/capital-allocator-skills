@@ -16,7 +16,7 @@ pillars/
   investor-pipeline/   readiness, narrative, model check, investor ICP, sourcing, intros, outreach drafts, CRM, data room, metrics
   negotiation/         preparation, term playbooks, concessions, closing, SAFEs and priced rounds, co-founder equity
 shared/
-  gulf-regulatory-routes/   UAE regulators (CBUAE, CMA, ADGM, DIFC, VARA), dated
+  gulf-regulatory-routes/   UAE regulators (CBUAE, CMA, ADGM, DIFC, VARA); BNPL, Open Finance, credit reporting and finder rules at summary level with evidence tags; other UAE topics are gaps; dated
 ```
 
 Each role and pillar has an orchestrator skill that says which sub-skill to use, in what order, and what each hands to the next.
@@ -96,7 +96,7 @@ Every script accepts `--json` for machine-readable output.
 | `negotiation-closing-and-post-close` | Negotiation | Closing tracker, funds-flow controls, first 90 days | |
 | `negotiation-safe-and-priced-rounds` | Negotiation | SAFEs, notes and priced rounds explained with maths | |
 | `negotiation-cofounder-equity` | Negotiation | Founder splits, vesting, leaver terms, fees-for-equity | `fees_for_equity.py` |
-| `gulf-regulatory-routes` | Shared | UAE regulatory map and decision tree, dated, with official sources | |
+| `gulf-regulatory-routes` | Shared | UAE regulatory map and decision tree, dated, with official sources; BNPL, Open Finance, AECB and finder rules at summary level with evidence tags; other UAE topics are gaps | |
 
 ### Planned (not in v0.1)
 
@@ -121,7 +121,7 @@ See [ROADMAP.md](ROADMAP.md).
 - It is not financial, investment, tax, accounting or legal advice, and it is not a recommendation to buy, sell or hold any security or asset. See [DISCLAIMER.md](DISCLAIMER.md).
 - It does not send messages, sign documents, move money or place trades. Outreach and negotiation skills produce drafts for a human to review.
 - Scripts only do arithmetic on the inputs you give them. They do not check that the inputs or the legal documents are correct.
-- The UAE regulatory map is a dated research aid. It does not decide which licence a firm needs; that is a question for qualified counsel.
+- The UAE regulatory map is a dated research aid. BNPL and consumer credit, Open Finance, AECB credit reporting and finder rules are covered at summary level with evidence tags; other UAE topics are gaps. It does not decide which licence a firm needs; that is a question for qualified counsel.
 - It is not a complete diligence file, term sheet or fund document. Counsel and accountants still have to review the live papers.
 - Planned roles in [ROADMAP.md](ROADMAP.md), including the hedge-fund role, are not built. The planned hedge-fund work is analysis only: no trade execution and no investment advice.
 - Citations and worked examples are not endorsements of any firm, product or regulator.

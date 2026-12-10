@@ -1,13 +1,13 @@
 # UAE regulatory routes: detail
 
-Written as of 30 November 2026; source check updated 6 December 2026. Not legal advice; verify with counsel. Figures are taken from the sources listed and can change; quote the source and the date accessed in any memo.
+Written as of 30 November 2026; source check updated 6 December 2026; coverage extended 11 December 2026, with each new point tagged by evidence status. Not legal advice; verify with counsel. Figures are taken from the sources listed and can change; quote the source and the date accessed in any memo.
 
 ## CBUAE (onshore)
 
 - **Federal Decree-Law No. 6 of 2025** regarding the Central Bank, Regulation of Financial Institutions and Activities, and Insurance Business. In force from 16 September 2025. Text: https://uaelegislation.gov.ae/en/legislations/3284 (download: https://uaelegislation.gov.ae/en/legislations/3284/download).
   - Art. 61 lists the licensed financial activities, including deposit taking, credit, payment services, payments using virtual assets, stored value and insurance.
   - Art. 62 extends the Central Bank's reach to emerging technologies, platforms and decentralised applications that provide or facilitate licensed activities.
-  - The official UAE Legislation page confirms an issued date of 8 September 2025, Official Gazette No. 807 of 15 September 2025, and an effective date of 16 September 2025 (https://uaelegislation.gov.ae/en/legislations/3284, article text read in a browser on 6 December 2026). Art. 184 (Reconciliation of Positions) gives agencies and persons subject to the law one year from entry into force to reconcile their positions, and lets the Board of Directors extend that period. On that text the default period ended on 16 September 2026. Check the CBUAE site for any Board extension before relying on the deadline.
+  - The official UAE Legislation page confirms an issued date of 8 September 2025, Official Gazette No. 807 of 15 September 2025, and an effective date of 16 September 2025 (https://uaelegislation.gov.ae/en/legislations/3284, article text read in a browser on 6 December 2026). Art. 184 (Reconciliation of Positions) gave agencies and persons subject to the law one year from entry into force to reconcile their positions, and lets the Board of Directors extend that period. The default one-year period ran from 16 September 2025 and ended on 16 September 2026 unless the Board extended it [verified: official text read 11 Dec 2026] (https://rulebook.centralbank.ae/en/rulebook/article-184-reconciliation-positions). No extension was found on 11 Dec 2026 [verify on cbuae.gov.ae]. Ask for evidence of compliance or of any extension.
   - The financial free zones are outside the law's scope for activities carried on within them.
 - **Stored Value Facilities Regulation (C 6/2020)**, in force 30 October 2020. Prior licence required to issue or operate SVF. Applicants must be incorporated in the UAE, including free zones but excluding the financial free zones (Art. 3). Art. 7 requires paid-up capital of at least AED 15 million (or an equivalent approved currency) and Aggregate Capital Funds of at least 5% of the total Float received from customers; licensed banks carrying on SVF business in the State are carved out of that article's principal-business and financial-resources requirements. https://rulebook.centralbank.ae/en/rulebook/stored-value-facilities-svf-regulation ; Art. 3: https://rulebook.centralbank.ae/en/rulebook/article-3-licensing-requirements ; Art. 7: https://rulebook.centralbank.ae/en/rulebook/article-7-principal-business-and-financial-resources-requirements
 - **Retail Payment Services and Card Schemes Regulation (C 15/2021)**: categories of retail payment services and licensing requirements. Find via the CBUAE Rulebook: https://rulebook.centralbank.ae/en
@@ -33,11 +33,46 @@ Written as of 30 November 2026; source check updated 6 December 2026. Not legal 
 
 ## Dubai VARA
 
-- Virtual asset activities in Dubai outside DIFC require a VARA licence by activity. https://www.vara.ae/en/
+- Virtual asset activities in the Emirate of Dubai, mainland and free zones, excluding DIFC (DFSA regulates there), require a VARA licence by activity. VARA's own site states that VARA is the sole authority regulating virtual assets across Dubai's free zones and mainland, except within the DIFC [verified: official text read 11 Dec 2026] (https://rulebooks.vara.ae/rulebook/law-no-4-2022-regulating-virtual-assets-emirate-dubai). https://www.vara.ae/en/
 
 ## Financial free zones decree-law (29 November 2026)
 
 See the main SKILL.md section. As of 6 December 2026 the official text, number, Gazette publication and effective date had still not been found on UAE Legislation (Federal Law No. 8 of 2004 remains the published active framework there). Confirm against the Gazette before relying on any of the announced provisions.
+
+## Coverage added 11 December 2026
+
+Each point carries an evidence tag. These are summaries for screening; verify with counsel.
+
+### BNPL and short-term consumer credit
+
+[verified: official text read 11 Dec 2026] CBUAE Finance Companies Regulation, C 3/2023, effective 29/9/2023, status In-Force (CBUAE Rulebook). BNPL is Short-Term Credit.
+- Art. 22: a Restricted Licence Finance Company (RLFC) may only provide Short-Term Credit; it must be funded by shareholder equity, retained earnings and/or debt instruments; it may not use crowdfunding; it may not accept deposits. https://rulebook.centralbank.ae/en/rulebook/article-22-license-restrictions
+- Art. 23: total Short-Term Credit per borrower at any time must not exceed the lower of AED 20,000 and three months' verified net income; no interest; total fees including late fees capped at 30% of the original credit (maximum recoverable 130%); term not above 12 months including restructurings; no early full-payment demand; no security over borrower assets. https://rulebook.centralbank.ae/en/rulebook/article-23-permitted-activities
+- Art. 24: RLFCs and Agents must report to and request from the credit information agency, and must obtain a credit report before extending credit of AED 5,000 or more; affordability assessment required; explicit consent to share credit information. https://rulebook.centralbank.ae/en/rulebook/article-24-credit-reports
+- Art. 25: capital is the higher of AED 20,000,000 and 5% of outstanding lending volume (Aggregate Capital Funds); prior CBUAE approval to change capital. https://rulebook.centralbank.ae/en/rulebook/article-25-minimum-capital-requirements
+- Art. 10.9 and 10.10: a licensed Finance Company can partner with an Agent for Short-Term Credit with CBUAE non-objection. https://rulebook.centralbank.ae/en/rulebook/article-10-permitted-activities-0
+
+[reported by secondary source, verify] The claim that Decree-Law 6/2025 bans compound interest on customer credit; not relied on here.
+
+### Open Finance
+
+[verified: official text read 11 Dec 2026] CBUAE Open Finance Regulation, C 03/2025, issued 10/7/2025, status In-Force (Introduction and Scope page). Participation is mandatory for listed licensees (banks, finance companies, payment service providers, stored value facility providers, exchange houses, loan-based crowdfunding companies, insurance companies and brokers, and others), onboarded in phases; the first phase is banks and insurers only; later phases to be announced by CBUAE. Third parties need an Open Finance Licence (data sharing, service initiation or both) unless a Person Deemed Licensed, which must notify CBUAE and obtain approval before starting. An Open Finance Licence does not permit any other licensed activity, advice, arranging or mediating transactions, or holding customer funds. All data sharing and initiation is subject to the user's express consent. https://rulebook.centralbank.ae/en/rulebook/introduction-and-scope-2 . The earlier regulation C 7/2023 is shown as Repealed.
+
+[reported by secondary source, verify] Minimum capital AED 1 million and professional indemnity cover of at least AED 5 million per claim (Arts. 6 and 9 per birbalai.com guide dated 19 Nov 2026); that Art. 61 of Decree-Law 6/2025 lists open finance as a licensed activity; the AlTareq brand and Nebras as API Hub operator.
+
+### AECB (Al Etihad Credit Bureau) and credit reporting
+
+Legal basis [verified that the instruments exist via official UAE Legislation listing; article text not read]: Federal Law No. 6 of 2010 on Credit Information, amended by Federal Decree-Law No. 8 of 2020 (https://uaelegislation.gov.ae/en/legislations/1074), with Executive Regulations in Cabinet Resolution No. 115 of 2021 (listed by AECB, https://etihadbureau.ae).
+
+[reported by press, verify with AECB] AECB announced that BNPL account data from Tabby and Tamara would be included in UAE credit reports from July 2026 (Khaleej Times, 27 July 2026, https://www.khaleejtimes.com/business/finance/uae-credit-reports-add-bnpl-data-as-alternative-lending-gains-ground); micro-loan data such as CashNow added from August 2026 (WAM via Zawya, 25 August 2026, https://www.zawya.com/en/business/etihad-credit-bureau-strengthens-uae-credit-reporting-framework-with-micro-loan-data-466848). How BNPL repayment affects scores was not stated. This links to the Art. 24 credit report duty in the BNPL section above.
+
+### Finder, introducer and promotion rules
+
+[not verified, verify with counsel and the CMA, FSRA and DFSA rulebooks] Introducing investors to a company, or being paid per introduced investor, may itself be a regulated activity depending on where the adviser operates:
+- CMA onshore: promotion and introducing reported as a Fifth Category activity with AED 500,000 paid-up capital; unlicensed activity reported as subject to fines of up to AED 250 million under Art. 71 of Federal Decree-Law No. 33 of 2025 (source: neolegal.ae, Sept 2026, https://neolegal.ae/insights/cma-promotion-introducing-category-5-uae).
+- FSRA in ADGM and DFSA in DIFC: "Arranging Deals in Investments" and similar activities; verify against the FSRA and DFSA rulebooks.
+
+Checklist: "Success fees or finder fees for introducing investors: confirm whether the person receiving them needs a licence; do not assume an unlicensed fee is lawful." Cross-reference: the negotiation skills cover fee deals, including `negotiation-cofounder-equity` (fees for equity).
 
 ## Source check log
 
@@ -48,3 +83,17 @@ Read in a browser on 6 December 2026: the article text of Federal Decree-Law No.
 Still not available:
 - Official Gazette text of the 29 November 2026 financial free zones decree-law (not found published as of this date).
 - The Arabic WAM announcement at https://www.wam.ae/ar/article/17jss5l (request failed). The English announcement above is the source used.
+
+### 11 December 2026
+
+Read on 11 December 2026:
+- https://rulebook.centralbank.ae/en/rulebook/article-22-license-restrictions
+- https://rulebook.centralbank.ae/en/rulebook/article-23-permitted-activities
+- https://rulebook.centralbank.ae/en/rulebook/article-24-credit-reports
+- https://rulebook.centralbank.ae/en/rulebook/article-25-minimum-capital-requirements
+- https://rulebook.centralbank.ae/en/rulebook/article-10-permitted-activities-0
+- https://rulebook.centralbank.ae/en/rulebook/introduction-and-scope-2 (Open Finance Regulation, Introduction and Scope)
+- https://rulebook.centralbank.ae/en/rulebook/article-184-reconciliation-positions
+- https://rulebooks.vara.ae/rulebook/law-no-4-2022-regulating-virtual-assets-emirate-dubai
+
+Secondary sources only, not primary, verify: Khaleej Times (BNPL data, 27 July 2026), Zawya (micro-loan data, 25 August 2026), Neo Legal (CMA Category 5, September 2026), birbalai.com (Open Finance capital and cover guide, 19 November 2026).
