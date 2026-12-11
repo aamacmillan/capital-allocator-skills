@@ -18,10 +18,59 @@ Maths:
   arithmetic mean needed ~= geometric + vol^2 / 2 (volatility drag)
   coverage = liquid assets after haircut / (outflows for the required months
              + unfunded commitments expected over 24 months)
+Exit codes: 0 = no warnings; 1 = report with warnings (liquidity coverage below 1.0x); 2 = input error (message on stderr)
 """
 import argparse
 import json
 import sys
+
+
+class InputError(Exception):
+    """Bad input: the message names what is wrong and where."""
+
+
+def require(obj, key, where):
+    if not isinstance(obj, dict) or key not in obj:
+        raise InputError(f"missing key {where}{key}")
+    return obj[key]
+
+
+def number(obj, key, where, default=None, positive=False, non_negative=False, optional=False):
+    if key not in obj:
+        if optional:
+            return None
+        if default is not None:
+            return default
+        raise InputError(f"missing key {where}{key}")
+    v = obj[key]
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise InputError(f"{where}{key} must be a number")
+    if positive and v <= 0:
+        raise InputError(f"{where}{key} must be positive")
+    if non_negative and v < 0:
+        raise InputError(f"{where}{key} must not be negative")
+    return float(v)
+
+
+def validate(spec):
+    if not isinstance(spec, dict):
+        raise InputError("top level must be a JSON object")
+    number(spec, "spending_rate", "")
+    number(spec, "inflation", "")
+    number(spec, "costs", "")
+    number(spec, "real_growth", "", default=0.0)
+    number(spec, "expected_vol", "", optional=True)
+    if spec.get("liquidity") is not None:
+        q = spec["liquidity"]
+        if not isinstance(q, dict):
+            raise InputError("liquidity must be a JSON object")
+        number(q, "assets_liquid_30d", "liquidity.", non_negative=True)
+        number(q, "annual_outflows", "liquidity.", non_negative=True)
+        number(q, "unfunded_commitments_24m", "liquidity.", non_negative=True)
+        number(q, "months_required", "liquidity.", default=24, non_negative=True)
+        haircut = number(q, "stress_haircut", "liquidity.", default=0.0)
+        if not 0 <= haircut < 1:
+            raise InputError("liquidity.stress_haircut must be between 0 and 1")
 
 
 def required_return(spending_rate, inflation, costs, real_growth=0.0, expected_vol=None):
@@ -65,8 +114,19 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as f:
-        spec = json.load(f)
+    try:
+        with open(a.model) as f:
+            spec = json.load(f)
+        validate(spec)
+    except json.JSONDecodeError as e:
+        print(f"error: required_return.py: invalid JSON in {a.model} at line {e.lineno} column {e.colno}", file=sys.stderr)
+        return 2
+    except InputError as e:
+        print(f"error: required_return.py: {e}", file=sys.stderr)
+        return 2
+    except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+        print(f"error: required_return.py: cannot read {a.model}: {e.strerror}", file=sys.stderr)
+        return 2
     md, res = report(spec)
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0

@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import math
 import pathlib
 
@@ -56,3 +57,72 @@ def test_example_report_flags_breaches():
     assert any(a["breach"] for a in res["assets"].values())
     assert res["stress"]["Equity drawdown with rates down"] == pytest.approx(0.5 * -0.30 + 0.15 * -0.35 + 0.25 * 0.05 + 0.10 * -0.15)
     assert sum(res["risk_budget_weights"].values()) == pytest.approx(1.0)
+
+
+def test_main_missing_file_exits_2(capsys):
+    assert rb.main([str(HERE / "no-such-model.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "Traceback" not in err
+
+
+def test_main_invalid_json_exits_2(tmp_path, capsys):
+    p = tmp_path / "bad.json"
+    p.write_text("{bad")
+    assert rb.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "line 1" in err
+    assert "Traceback" not in err
+
+
+def test_main_empty_object_names_missing_key(tmp_path, capsys):
+    p = tmp_path / "m.json"
+    p.write_text("{}")
+    assert rb.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "assets" in err
+    assert "Traceback" not in err
+
+
+def test_main_string_where_list_expected_exits_2(tmp_path, capsys):
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps({"assets": "growth", "correlation": [[1]]}))
+    assert rb.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "assets" in err
+    assert "Traceback" not in err
+
+
+def test_main_missing_key_in_list_element_names_path(tmp_path, capsys):
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps({"assets": [{"name": "equity", "weight": 1, "vol": 0.2}, {"name": "bonds", "weight": 0}],
+                             "correlation": [[1, 0], [0, 1]]}))
+    assert rb.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "assets[1].vol" in err
+    assert "Traceback" not in err
+
+
+def test_main_directory_instead_of_file_exits_2(tmp_path, capsys):
+    assert rb.main([str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "Traceback" not in err
+
+
+def test_main_non_positive_vol_exits_2(tmp_path, capsys):
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps({"assets": [{"name": "equity", "weight": 1, "vol": 0}], "correlation": [[1]]}))
+    assert rb.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: risk_budget.py:")
+    assert "assets[0].vol" in err
+    assert "Traceback" not in err
+
+
+def test_main_example_keeps_clean_exit_code():
+    assert rb.main([str(HERE / "examples" / "risk-budget-input.json")]) == 0

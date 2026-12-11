@@ -29,6 +29,8 @@ Not financial, investment, tax or legal advice. The IPS is adopted by the govern
 6. **Governance.** Decision rights matrix (board, investment committee, CIO, consultant, custodian), conflicts policy, delegated limits, escalation for breaches.
 7. **Monitoring and review.** Reporting frequency, benchmarks per sleeve, rebalancing policy reference, annual IPS review, triggers for an off-cycle review.
 
+- Exit codes: 0 = no warnings; 1 = report with warnings (liquidity coverage below 1.0x); 2 = input error (one line on stderr).
+
 ## Decision rules
 
 - If the required geometric return exceeds the expected return of any portfolio that fits the risk tolerance, say so plainly. The options are: lower spending, accept more risk, or accept erosion of real value. Do not hide the gap in optimistic assumptions.

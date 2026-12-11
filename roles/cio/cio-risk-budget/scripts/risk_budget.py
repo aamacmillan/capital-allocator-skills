@@ -4,6 +4,10 @@
 Deterministic, stdlib only. Reads one JSON file, prints markdown (or --json).
 Part of capital-allocator-skills (Apache-2.0). Not investment advice.
 
+Usage:
+  python3 risk_budget.py MODEL [--json]
+  Exit codes: 0 = no warnings; 1 = report with warnings; 2 = input error (message on stderr)
+
 Input:
   assets: [{name, weight, vol}]        weights as decimals, vol annualised
   correlation: [[...]]                 symmetric, ones on the diagonal
@@ -27,6 +31,113 @@ import argparse
 import json
 import math
 import sys
+
+
+class InputError(Exception):
+    "Bad input: the message says what is wrong and where (key path)."
+
+
+def is_number(x):
+    "True for a finite JSON number; bool does not count."
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def key_path(where, key):
+    return f"{where}.{key}" if where else key
+
+
+def require(obj, key, where):
+    "Return obj[key], or raise InputError naming the full key path."
+    if not isinstance(obj, dict):
+        raise InputError(f"{where or 'top level'} must be an object, got {type(obj).__name__}")
+    if key not in obj:
+        raise InputError(f"missing key {key_path(where, key)}")
+    return obj[key]
+
+
+def require_number(obj, key, where, positive=False):
+    v = require(obj, key, where)
+    if not is_number(v):
+        raise InputError(f"{key_path(where, key)} must be a number, got {type(v).__name__}")
+    if positive and v <= 0:
+        raise InputError(f"{key_path(where, key)} must be positive, got {v}")
+    return v
+
+
+def validate(spec):
+    "Check the parsed model up front; raise InputError naming the first problem."
+    if not isinstance(spec, dict):
+        raise InputError(f"top level must be a JSON object, got {type(spec).__name__}")
+    assets = require(spec, "assets", "")
+    if not isinstance(assets, list) or not assets:
+        raise InputError("assets must be a non-empty list")
+    names = []
+    for i, a in enumerate(assets):
+        where = f"assets[{i}]"
+        name = require(a, "name", where)
+        if not isinstance(name, str) or not name:
+            raise InputError(f"{where}.name must be a non-empty string")
+        names.append(name)
+        require_number(a, "weight", where)
+        require_number(a, "vol", where, positive=True)
+    if len(set(names)) != len(names):
+        raise InputError("asset names must be unique")
+    n = len(assets)
+    corr = require(spec, "correlation", "")
+    if not isinstance(corr, list) or len(corr) != n:
+        raise InputError(f"correlation must be a list of {n} rows, one per asset")
+    for i, row in enumerate(corr):
+        if not isinstance(row, list) or len(row) != n:
+            raise InputError(f"correlation[{i}] must be a list of {n} numbers")
+        for j, x in enumerate(row):
+            if not is_number(x):
+                raise InputError(f"correlation[{i}][{j}] must be a number")
+            if not -1 <= x <= 1:
+                raise InputError(f"correlation[{i}][{j}] must be in [-1, 1]")
+    for i in range(n):
+        if abs(corr[i][i] - 1) > 1e-9:
+            raise InputError(f"correlation[{i}][{i}] must be 1")
+        for j in range(n):
+            if abs(corr[i][j] - corr[j][i]) > 1e-9:
+                raise InputError(f"correlation[{i}][{j}] must equal correlation[{j}][{i}]")
+    if "tolerance" in spec:
+        if not is_number(spec["tolerance"]):
+            raise InputError("tolerance must be a number")
+        if spec["tolerance"] < 0:
+            raise InputError("tolerance must not be negative")
+    budget = spec.get("budget")
+    if budget is not None:
+        if not isinstance(budget, dict):
+            raise InputError("budget must be an object")
+        for k, v in budget.items():
+            if not is_number(v):
+                raise InputError(f"budget.{k} must be a number")
+        if budget and abs(sum(budget.values()) - 1) > 1e-6:
+            raise InputError("budget shares must sum to 1")
+    bench = spec.get("benchmark")
+    if bench is not None:
+        if not isinstance(bench, dict):
+            raise InputError("benchmark must be an object")
+        for k, v in bench.items():
+            if not is_number(v):
+                raise InputError(f"benchmark.{k} must be a number")
+    stress = spec.get("stress")
+    if stress is not None:
+        if not isinstance(stress, list):
+            raise InputError("stress must be a list")
+        for i, s in enumerate(stress):
+            where = f"stress[{i}]"
+            name = require(s, "name", where)
+            if not isinstance(name, str) or not name:
+                raise InputError(f"{where}.name must be a non-empty string")
+            shocks = require(s, "shocks", where)
+            if not isinstance(shocks, dict):
+                raise InputError(f"{where}.shocks must be an object")
+            for k, v in shocks.items():
+                if not is_number(v):
+                    raise InputError(f"{where}.shocks.{k} must be a number")
+    if "risk_parity" in spec and not isinstance(spec["risk_parity"], bool):
+        raise InputError("risk_parity must be true or false")
 
 
 def cov_matrix(vols, corr):
@@ -66,7 +177,7 @@ def tracking_error(weights, bench, cov):
 def risk_budget_weights(cov, budgets, tol=1e-12, max_iter=10000):
     n = len(cov)
     if abs(sum(budgets) - 1) > 1e-9 or any(b <= 0 for b in budgets):
-        raise ValueError("budgets must be positive and sum to 1")
+        raise InputError("budgets must be positive and sum to 1")
     y = [1.0 / math.sqrt(cov[i][i]) for i in range(n)]
     for _ in range(max_iter):
         prev = y[:]
@@ -98,7 +209,7 @@ def report(spec):
     budget = spec.get("budget") or {}
     tol = float(spec.get("tolerance", 0.05))
     if budget and abs(sum(budget.values()) - 1) > 1e-6:
-        raise ValueError("budget shares must sum to 1")
+        raise InputError("budget shares must sum to 1")
     for i, n in enumerate(names):
         b = budget.get(n)
         gap = d["pct"][i] - b if b is not None else None
@@ -142,9 +253,20 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as f:
-        spec = json.load(f)
-    md, res = report(spec)
+    try:
+        with open(a.model) as f:
+            spec = json.load(f)
+        validate(spec)
+        md, res = report(spec)
+    except InputError as e:
+        print(f"error: risk_budget.py: {e}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"error: risk_budget.py: invalid JSON at line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+        print(f"error: risk_budget.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
+        return 2
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0
 

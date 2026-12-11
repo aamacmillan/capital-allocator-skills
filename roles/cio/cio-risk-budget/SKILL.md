@@ -32,6 +32,8 @@ Not financial, investment, tax or legal advice. Ex-ante risk numbers are model o
 5. Read the stress table. If any loss exceeds the IPS drawdown tolerance, escalate even if volatility is within range.
 6. Hand the findings to `cio-asset-allocation` (weight changes) or `cio-ic-process` (budget changes, breaches).
 
+- Exit codes: 0 = no warnings; 1 = report with warnings (see Checks); 2 = input error (one line on stderr).
+
 ## Decision rules
 
 - A sleeve whose share of risk is more than 1.5 times its capital weight needs an explicit reason in the IPS (for example, equity in a growth-oriented pool).
