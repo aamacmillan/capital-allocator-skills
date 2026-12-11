@@ -30,6 +30,16 @@ Score each area 0 to 3 against the stage expectations in [references/stage-expec
 | Materials | Deck, one-pager, model, data room index |
 | Process | Target list, intro paths, timeline, owner time freed |
 
+### Recompute before you cite
+
+Any metric the founder reports (monthly growth, runway, burn, retention, pipeline totals) is recomputed from base figures before it is scored.
+
+- Derived numbers (totals, per-month or per-year figures, percentages, ownership, runway, multiples, conversion rates, anything a note or the other side presents as the result of a calculation) must be recomputed from the base inputs before they are used or repeated. Never copy a derived figure from notes, a deck or a prior memo.
+- Show the formula and inputs next to the result, for example "recomputed: 1.8M / 24 months = 75k per month".
+- Tag each derived number with exactly one of: `[recomputed]` (we calculated it from base inputs, formula shown), `[claim: not recomputed]` (stated by the other side or in notes, base inputs missing), or `[mismatch: source says X, recomputed Y]` (do not use X; use Y and flag the discrepancy).
+- If base inputs are missing write "not provided"; never back-fill.
+- Fictional mini example: a note says "USD 1.8M over 24 months = 45k per month"; recomputed 1.8M / 24 = 75k per month, so the tag is [mismatch: source says 45k, recomputed 75k].
+
 ## Decision rules
 
 - Any 0 in traction, team, legal hygiene or financials: **FIX FIRST**.
@@ -46,6 +56,7 @@ Score table with evidence
 Total: x / 24.  Call: GO / GO (narrow batch) / FIX FIRST / NOT YET
 Gaps that would kill the raise (ranked) and the fix, owner, date
 Plan: weeks to ready, milestones, decision date
+Checklist: Every derived number is tagged [recomputed], [claim: not recomputed] or [mismatch]
 ```
 
 See [examples/readiness-worked-example.md](examples/readiness-worked-example.md).
