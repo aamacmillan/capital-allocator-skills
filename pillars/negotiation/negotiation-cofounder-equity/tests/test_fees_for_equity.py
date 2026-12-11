@@ -36,6 +36,12 @@ def test_good_leaver_keeps_vested():
     assert r["total_value"] == pytest.approx(500 * 2.0 + 500 * 0.01)
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "gone.json")
+    assert ff.main([p]) == 2
+    assert capsys.readouterr().err == f"error: fees_for_equity.py: file not found: {p}\n"
+
+
 def test_missing_file_exits_2(capsys):
     assert ff.main(["no_such_file.json"]) == 2
     err = capsys.readouterr().err

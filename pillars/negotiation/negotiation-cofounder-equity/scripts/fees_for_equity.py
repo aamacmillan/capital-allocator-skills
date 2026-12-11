@@ -167,16 +167,19 @@ def main(argv=None):
         with open(a.model) as fh:
             spec = json.load(fh)
     except FileNotFoundError:
-        print(f"error: fees_for_equity.py: cannot open {a.model}: file not found", file=sys.stderr)
+        print(f"error: fees_for_equity.py: file not found: {a.model}", file=sys.stderr)
         return 2
     except IsADirectoryError:
-        print(f"error: fees_for_equity.py: cannot open {a.model}: it is a directory", file=sys.stderr)
+        print(f"error: fees_for_equity.py: {a.model} is a directory", file=sys.stderr)
         return 2
     except PermissionError:
-        print(f"error: fees_for_equity.py: cannot open {a.model}: permission denied", file=sys.stderr)
+        print(f"error: fees_for_equity.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"error: fees_for_equity.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
         return 2
     except json.JSONDecodeError as e:
-        print(f"error: fees_for_equity.py: invalid JSON in {a.model} at line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        print(f"error: fees_for_equity.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
         return 2
     try:
         md, res = report(spec)

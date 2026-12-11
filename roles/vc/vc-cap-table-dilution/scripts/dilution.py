@@ -436,12 +436,18 @@ def main(argv=None):
         print(f"error: dilution.py: {e}", file=sys.stderr)
         return 2
     except json.JSONDecodeError as e:
-        print(f"error: dilution.py: invalid JSON in {a.model} at line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        print(f"error: dilution.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    except FileNotFoundError:
+        print(f"error: dilution.py: file not found: {a.model}", file=sys.stderr)
         return 2
     except IsADirectoryError:
-        print(f"error: dilution.py: {a.model} is a directory, not a file", file=sys.stderr)
+        print(f"error: dilution.py: {a.model} is a directory", file=sys.stderr)
         return 2
-    except (FileNotFoundError, PermissionError) as e:
+    except PermissionError:
+        print(f"error: dilution.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as e:
         print(f"error: dilution.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
         return 2
     if a.out:

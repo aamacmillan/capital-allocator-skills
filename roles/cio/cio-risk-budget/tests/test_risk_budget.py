@@ -59,6 +59,12 @@ def test_example_report_flags_breaches():
     assert sum(res["risk_budget_weights"].values()) == pytest.approx(1.0)
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "gone.json")
+    assert rb.main([p]) == 2
+    assert capsys.readouterr().err == f"error: risk_budget.py: file not found: {p}\n"
+
+
 def test_main_missing_file_exits_2(capsys):
     assert rb.main([str(HERE / "no-such-model.json")]) == 2
     err = capsys.readouterr().err

@@ -241,6 +241,12 @@ def _write(tmp_path, spec):
     return str(p)
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "gone.json")
+    assert dil.main([p]) == 2
+    assert capsys.readouterr().err == f"error: dilution.py: file not found: {p}\n"
+
+
 def test_missing_file_is_clean_error(tmp_path, capsys):
     assert dil.main([str(tmp_path / "nope.json")]) == 2
     err = capsys.readouterr().err

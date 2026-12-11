@@ -241,14 +241,17 @@ def main(argv=None):
     except json.JSONDecodeError as e:
         print(f"error: follow_on.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
         return 2
-    except IsADirectoryError:
-        print(f"error: follow_on.py: {a.model} is a directory, not a file", file=sys.stderr)
-        return 2
     except FileNotFoundError:
-        print(f"error: follow_on.py: cannot open {a.model}: file not found", file=sys.stderr)
+        print(f"error: follow_on.py: file not found: {a.model}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: follow_on.py: {a.model} is a directory", file=sys.stderr)
         return 2
     except PermissionError:
-        print(f"error: follow_on.py: cannot open {a.model}: permission denied", file=sys.stderr)
+        print(f"error: follow_on.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"error: follow_on.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
         return 2
     except InputError as e:
         print(f"error: follow_on.py: {e}", file=sys.stderr)

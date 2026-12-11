@@ -65,6 +65,12 @@ def test_example_report_runs(capsys):
     assert "Reserve ratio" in out and "Hurdle" in out
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "gone.json")
+    assert fo.main([p]) == 2
+    assert capsys.readouterr().err == f"error: follow_on.py: file not found: {p}\n"
+
+
 def test_missing_file_exits_2(capsys):
     assert fo.main([str(HERE / "no-such-file.json")]) == 2
     err = capsys.readouterr().err
