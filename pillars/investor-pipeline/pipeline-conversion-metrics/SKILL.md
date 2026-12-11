@@ -15,15 +15,31 @@ CSV export with columns `investor, stage, furthest_stage, last_touch, expected_c
 
 ## Run
 
-`python3 scripts/funnel.py pipeline.csv --config config.json [--json]`. Exit code 1 if any row fails to parse (unknown stage, bad date, furthest stage before current stage).
+`python3 scripts/funnel.py pipeline.csv --config config.json [--json]`. Exit code 1 if any row fails to parse (unknown stage, bad date, furthest stage before current stage). Exit code 2 if the CSV or config file cannot be read or the config is not valid JSON.
 
 ## Metrics and formulas
 
 - Reached(k): investors whose furthest stage is at or beyond stage k.
 - Conversion into stage k: reached(k) / reached(k - 1).
-- Weighted pipeline: sum over active investors of probability(stage) x expected cheque. Default probabilities are in the script header; replace them with your own history when you have it.
+- Weighted pipeline: sum over active investors of probability(stage) x expected cheque. Default probabilities and cadences are in the table below; replace them with your own history when you have it.
 - Coverage: weighted pipeline / target raise.
 - Stale: days since last touch above the stage cadence.
+
+Default stage probabilities and cadences (from `DEFAULT_PROB` and `DEFAULT_CADENCE` in `scripts/funnel.py`):
+
+| Stage | Probability to commit | Cadence (days between touches) |
+|---|---|---|
+| identified | 0.01 | 30 |
+| qualified | 0.02 | 21 |
+| intro_requested | 0.04 | 7 |
+| first_meeting | 0.08 | 7 |
+| partner_meeting | 0.20 | 5 |
+| diligence | 0.35 | 3 |
+| term_sheet | 0.70 | 2 |
+| committed | 0.90 | 3 |
+| closed | 1.0 | 90 |
+
+These are planning assumptions: replace them with your own history. A config with custom `stages` replaces the defaults entirely, so every custom stage then needs its own probability and cadence.
 
 ## Diagnosis rules
 
