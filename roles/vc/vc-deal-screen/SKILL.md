@@ -19,7 +19,7 @@ Not financial, investment, tax or legal advice.
 
 ### Step 1: Extract facts into the evidence ledger
 
-Record each material statement with `[verified | founder claim | our assumption] · source · as-of date`. Cover: what the company does (one sentence), customer and buyer, traction (revenue, growth, retention, pipeline), unit economics, team, round terms, use of funds, competition. Missing items are written "not provided".
+Record each material statement with `[verified | claim | assumption | recomputed] · source · as-of date`. Claim = stated by the counterparty (founder, manager, company); recomputed = our own calculation from base inputs. Cover: what the company does (one sentence), customer and buyer, traction (revenue, growth, retention, pipeline), unit economics, team, round terms, use of funds, competition. Missing items are written "not provided".
 
 ### Step 2: Criteria fit
 
@@ -68,6 +68,7 @@ Three most likely ways this goes to zero, each with a leading indicator and the 
 
 ## Decision rules
 
+- Every derived number is tagged [recomputed], [claim: not recomputed] or [mismatch].
 - Never soften a deal-killer to protect a relationship. Put relationship considerations on a separate line.
 - Never invent traction, market size, valuations or comparables.
 - If the exit needed to return the fund exceeds the largest credible exit in the sector, the verdict cannot be FUND without a written override.
