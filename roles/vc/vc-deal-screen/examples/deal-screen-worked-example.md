@@ -9,10 +9,10 @@ Deck received 2026-11-20. Raising USD 3m on a post-money SAFE, USD 18m cap. Fund
 
 | Statement | Tag | Source | As of |
 |---|---|---|---|
-| Lends working capital to merchants on two marketplaces | founder claim | deck p.3 | 2026-11 |
-| USD 6.2m loans originated since launch | founder claim | deck p.7 | 2026-10 |
-| Default rate 1.1% | founder claim | deck p.7 | 2026-10 |
-| Loans funded from the company's own balance sheet and a family office facility | founder claim | founder call | 2026-11-24 |
+| Lends working capital to merchants on two marketplaces | claim | deck p.3 | 2026-11 |
+| USD 6.2m loans originated since launch | claim | deck p.7 | 2026-10 |
+| Default rate 1.1% | claim | deck p.7 | 2026-10 |
+| Loans funded from the company's own balance sheet and a family office facility | claim | founder call | 2026-11-24 |
 | Licence for lending activity | not provided | | |
 | Loan book vintage curves | not provided | | |
 

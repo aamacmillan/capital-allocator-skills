@@ -47,6 +47,14 @@ Compute, do not gesture:
 - Exit value needed for the cheque to return the fund: fund size / ownership at exit.
 - Is that exit value plausible for this market? Cite comparable exits with dates, or say none are available.
 
+#### Recompute before you cite
+
+- Derived numbers (totals, per-month or per-year figures, percentages, ownership, runway, multiples, conversion rates, anything a note or the other side presents as the result of a calculation) must be recomputed from the base inputs before they are used or repeated. Never copy a derived figure from notes, a deck or a prior memo.
+- Show the formula and inputs next to the result, for example "recomputed: 1.8M / 24 months = 75k per month".
+- Tag each derived number with exactly one of: `[recomputed]` (we calculated it from base inputs, formula shown), `[claim: not recomputed]` (stated by the other side or in notes, base inputs missing), or `[mismatch: source says X, recomputed Y]` (do not use X; use Y and flag the discrepancy).
+- If base inputs are missing write "not provided"; never back-fill.
+- Fictional mini example: a note says "USD 1.8M over 24 months = 45k per month"; recomputed 1.8M / 24 = 75k per month, so the tag is [mismatch: source says 45k, recomputed 75k].
+
 ### Step 5: Pre-mortem
 
 Three most likely ways this goes to zero, each with a leading indicator and the date by which it would show.
