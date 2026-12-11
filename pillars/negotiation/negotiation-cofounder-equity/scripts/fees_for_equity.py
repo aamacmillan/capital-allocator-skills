@@ -35,7 +35,7 @@ import json
 import sys
 
 
-class InputError(Exception):
+class InputError(ValueError):
     "Bad input: missing key, wrong type or impossible value."
 
 
