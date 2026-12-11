@@ -90,7 +90,7 @@ Every script accepts `--json` for machine-readable output.
 | `pipeline-data-room` | Investor pipeline | Data room index and staged disclosure | |
 | `pipeline-conversion-metrics` | Investor pipeline | Funnel conversion, weighted pipeline, coverage and stale contacts | `funnel.py` |
 | `negotiation-orchestrator` | Negotiation | Routes a negotiation from preparation to post-close | |
-| `negotiation-preparation` | Negotiation | Interests, BATNA, walk-away, ZOPA, offer comparison and scoring | `offer_compare.py` |
+| `negotiation-preparation` | Negotiation | Interests, BATNA, walk-away, ZOPA, offer comparison and scoring, adviser fee deal comparison | `offer_compare.py`, `fee_deal_compare.py` |
 | `negotiation-term-playbooks` | Negotiation | Ask, fallback and trade for each major term | |
 | `negotiation-concession-strategy` | Negotiation | Concession budget, conditional trades, position log | |
 | `negotiation-closing-and-post-close` | Negotiation | Closing tracker, funds-flow controls, first 90 days | |
