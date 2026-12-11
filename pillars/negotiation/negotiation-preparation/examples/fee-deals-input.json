@@ -1,0 +1,61 @@
+{
+  "currency": "USD",
+  "side": "company",
+  "proposals": [
+    {
+      "name": "Retainer-heavy",
+      "monthly_retainer": 10000,
+      "retainer_months": 6,
+      "retainer_credited_against_success": true,
+      "success_fee_pct": 0.02,
+      "success_fee_cap": 150000,
+      "applies_to": "introduced",
+      "tail_months": 6,
+      "tail_scope": "introduced",
+      "notice_months": 1
+    },
+    {
+      "name": "Success-heavy",
+      "monthly_retainer": 0,
+      "retainer_months": 0,
+      "success_tiers": [
+        {"up_to": 1000000, "pct": 0.06},
+        {"up_to": null, "pct": 0.04}
+      ],
+      "minimum_success_fee": 50000,
+      "applies_to": "all",
+      "tail_months": 12,
+      "tail_scope": "introduced",
+      "notice_months": 0
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Full raise",
+      "probability": 0.5,
+      "engagement_months": 6,
+      "raised_introduced": 2000000,
+      "raised_other": 500000,
+      "close_month_introduced": 5,
+      "close_month_other": 4
+    },
+    {
+      "name": "Late close after engagement",
+      "probability": 0.3,
+      "engagement_months": 4,
+      "raised_introduced": 1500000,
+      "raised_other": 0,
+      "close_month_introduced": 9,
+      "close_month_other": 0
+    },
+    {
+      "name": "No close",
+      "probability": 0.2,
+      "engagement_months": 6,
+      "raised_introduced": 0,
+      "raised_other": 0,
+      "close_month_introduced": 0,
+      "close_month_other": 0
+    }
+  ]
+}
