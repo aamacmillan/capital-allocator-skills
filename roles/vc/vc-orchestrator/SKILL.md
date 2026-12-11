@@ -34,7 +34,16 @@ Shared and cross-role skills: `cio-ic-process` (IC memo and decision record), `n
 
 ## Evidence ledger (used by every sub-skill)
 
-Tag every material statement: `[verified | founder claim | our assumption] · source · as-of date`. A number with no source is an assumption. Missing data is a finding: write "not provided", never estimate silently.
+Tag every material statement: `[verified | claim | assumption | recomputed] · source · as-of date`. Claim = stated by the counterparty. Recomputed = our own calculation from base inputs with the formula shown. Derived numbers are recomputed and tagged `[recomputed]`, `[claim: not recomputed]` or `[mismatch: source says X, recomputed Y]`. A number with no source is an assumption. Missing data is a finding: write "not provided", never estimate silently.
+
+### Recompute before you cite
+
+Derived numbers (totals, per-month or per-year figures, percentages, ownership, runway, multiples, conversion rates, anything a note or the other side presents as the result of a calculation) must be recomputed from the base inputs before they are used or repeated. Never copy a derived figure from notes, a deck or a prior memo.
+
+- Show the formula and inputs next to the result, for example "recomputed: 1.8M / 24 months = 75k per month".
+- Tag each derived number with exactly one of: `[recomputed]` (we calculated it from base inputs, formula shown), `[claim: not recomputed]` (stated by the other side or in notes, base inputs missing), or `[mismatch: source says X, recomputed Y]` (do not use X; use Y and flag the discrepancy).
+- If base inputs are missing write "not provided"; never back-fill.
+- Example: a note says "USD 1.8M over 24 months = 45k per month"; recomputed 1.8M / 24 = 75k per month, so the tag is `[mismatch: source says 45k, recomputed 75k]`.
 
 ## Handoff block
 
