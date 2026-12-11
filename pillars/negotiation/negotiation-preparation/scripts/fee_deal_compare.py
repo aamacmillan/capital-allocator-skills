@@ -231,7 +231,8 @@ def report(spec):
     L += ["## Checks", ""]
     L += [f"- WARNING: {w}" for w in warnings] or ["- No warnings."]
     L += ["", "Regulatory check: being paid per introduced investor can be a regulated activity in the UAE and elsewhere; "
-          "see gulf-regulatory-routes (finder and introducer rules, tagged verify). This script does arithmetic only."]
+          "see gulf-regulatory-routes (finder and introducer rules; definitions verified against primary sources, "
+          "application to a given deal to be verified with the regulator or counsel). This script does arithmetic only."]
     res["warnings"] = warnings
     return "\n".join(L) + "\n", res
 
