@@ -63,3 +63,46 @@ def test_example():
     assert sum(res["trades"].values()) == pytest.approx(-4_000_000)
     assert res["trades"]["Private equity and VC"] == 0
     assert "Global equity" in res["breached_before"]
+
+
+def test_missing_file_clean_error(tmp_path, capsys):
+    assert rb.main([str(tmp_path / "nope.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: rebalance.py:")
+    assert "Traceback" not in err
+
+
+def test_invalid_json_clean_error(tmp_path, capsys):
+    f = tmp_path / "bad.json"
+    f.write_text("{oops")
+    assert rb.main([str(f)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: rebalance.py:")
+    assert "line" in err and "column" in err
+
+
+def test_empty_object_names_missing_key(tmp_path, capsys):
+    f = tmp_path / "empty.json"
+    f.write_text("{}")
+    assert rb.main([str(f)]) == 2
+    assert "holdings" in capsys.readouterr().err
+
+
+def test_holdings_wrong_type(tmp_path, capsys):
+    f = tmp_path / "wrongtype.json"
+    f.write_text(json.dumps({"holdings": "nope"}))
+    assert rb.main([str(f)]) == 2
+    assert "holdings" in capsys.readouterr().err
+
+
+def test_missing_key_in_element(tmp_path, capsys):
+    f = tmp_path / "nokey.json"
+    f.write_text(json.dumps({"holdings": [{"name": "A", "value": 1}]}))
+    assert rb.main([str(f)]) == 2
+    assert "holdings[0].target" in capsys.readouterr().err
+
+
+def test_example_exit_code_unchanged(capsys):
+    spec = json.loads((HERE / "examples" / "rebalance-input.json").read_text())
+    expected = 1 if rb.report(spec)[1]["warnings"] else 0
+    assert rb.main([str(HERE / "examples" / "rebalance-input.json")]) == expected
