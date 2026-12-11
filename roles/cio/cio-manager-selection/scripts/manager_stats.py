@@ -17,6 +17,9 @@ Input:
 Outputs: annualised return (geometric), volatility, Sharpe, Sortino, max
 drawdown, beta, annualised alpha (Jensen, arithmetic), tracking error,
 information ratio, up and down capture, hit rate vs benchmark.
+
+Exit codes: 1 when the report has warnings, 0 otherwise; 2 = input error
+(message on stderr).
 """
 import argparse
 import json
@@ -94,6 +97,58 @@ def fee_drag(gross, mgmt, perf, hurdle=0.0):
             "share_of_gross_to_manager": (gross - net) / gross if gross > 0 else None}
 
 
+class InputError(Exception):
+    "Bad input: the message says what is wrong and where."
+
+
+def require(obj, key, where=""):
+    if not isinstance(obj, dict) or key not in obj:
+        raise InputError(f"missing key {where}{key}")
+    return obj[key]
+
+
+def num(v, where, positive=False):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise InputError(f"{where} must be a number, got {type(v).__name__}")
+    if positive and v <= 0:
+        raise InputError(f"{where} must be positive, got {v}")
+    return v
+
+
+def returns_list(v, where):
+    if not isinstance(v, list):
+        raise InputError(f"{where} must be a list of returns, got {type(v).__name__}")
+    return [num(x, f"{where}[{i}]") for i, x in enumerate(v)]
+
+
+def validate(spec):
+    "Validate the whole spec up front so report() can assume clean input."
+    if not isinstance(spec, dict):
+        raise InputError(f"input must be a JSON object, got {type(spec).__name__}")
+    if "manager" not in spec and "fees" not in spec:
+        raise InputError("missing key manager (or fees); nothing to analyse")
+    ppy = spec.get("periods_per_year", 12)
+    if isinstance(ppy, bool) or not isinstance(ppy, int) or ppy <= 0:
+        raise InputError(f"periods_per_year must be a positive integer, got {ppy!r}")
+    if "risk_free" in spec:
+        num(spec["risk_free"], "risk_free")
+    if "manager" in spec:
+        m = returns_list(spec["manager"], "manager")
+        b = returns_list(require(spec, "benchmark"), "benchmark")
+        if len(m) != len(b):
+            raise InputError(f"manager and benchmark must have the same length, got {len(m)} and {len(b)}")
+        if len(m) < 3:
+            raise InputError(f"manager needs at least 3 periods, got {len(m)}")
+    if "fees" in spec:
+        f = spec["fees"]
+        if not isinstance(f, dict):
+            raise InputError(f"fees must be an object, got {type(f).__name__}")
+        for k in ("gross_annual_return", "management_fee", "performance_fee"):
+            num(require(f, k, "fees."), f"fees.{k}")
+        if "hurdle" in f:
+            num(f["hurdle"], "fees.hurdle")
+
+
 def fmt(x, pct=True):
     if x is None:
         return "n/a"
@@ -135,8 +190,19 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as fh:
-        spec = json.load(fh)
+    try:
+        with open(a.model) as fh:
+            spec = json.load(fh)
+        validate(spec)
+    except InputError as e:
+        print(f"error: manager_stats.py: {e}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"error: manager_stats.py: invalid JSON at line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+        print(f"error: manager_stats.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
+        return 2
     md, res = report(spec)
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0

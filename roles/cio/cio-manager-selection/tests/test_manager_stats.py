@@ -51,3 +51,45 @@ def test_example_runs():
     md, res = ms.report(spec)
     assert res["warnings"] == []
     assert "Information ratio" in md
+
+
+def _write(tmp_path, name, text):
+    p = tmp_path / name
+    p.write_text(text)
+    return str(p)
+
+
+def test_main_missing_file(tmp_path, capsys):
+    assert ms.main([str(tmp_path / "does-not-exist.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: manager_stats.py:")
+    assert "Traceback" not in err
+
+
+def test_main_invalid_json(tmp_path, capsys):
+    p = _write(tmp_path, "bad.json", "{oops")
+    assert ms.main([p]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: manager_stats.py:")
+    assert "line 1" in err
+    assert "Traceback" not in err
+
+
+def test_main_empty_object(tmp_path, capsys):
+    p = _write(tmp_path, "empty.json", "{}")
+    assert ms.main([p]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: manager_stats.py:")
+    assert "manager" in err
+
+
+def test_main_string_instead_of_list(tmp_path, capsys):
+    p = _write(tmp_path, "str.json", json.dumps({"manager": "abc", "benchmark": [0.1, 0.2, 0.3]}))
+    assert ms.main([p]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: manager_stats.py:")
+    assert "manager" in err
+
+
+def test_main_example_exit_code(capsys):
+    assert ms.main([str(HERE / "examples" / "manager-stats-input.json")]) == 0
