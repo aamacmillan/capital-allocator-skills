@@ -235,6 +235,48 @@ def test_same_holder_two_safes_weight_preferences():
     assert sum(col.values()) == pytest.approx(10_000_000)
 
 
+def _write(tmp_path, spec):
+    p = tmp_path / "m.json"
+    p.write_text(spec if isinstance(spec, str) else json.dumps(spec))
+    return str(p)
+
+
+def test_missing_file_is_clean_error(tmp_path, capsys):
+    assert dil.main([str(tmp_path / "nope.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "Traceback" not in err
+
+
+def test_invalid_json_is_clean_error(tmp_path, capsys):
+    assert dil.main([_write(tmp_path, "{oops")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "line" in err and "column" in err
+
+
+def test_empty_model_names_missing_key(tmp_path, capsys):
+    assert dil.main([_write(tmp_path, {})]) == 2
+    assert "holders" in capsys.readouterr().err
+
+
+def test_string_where_list_expected_is_clean_error(tmp_path, capsys):
+    assert dil.main([_write(tmp_path, {"holders": "F"})]) == 2
+    assert "holders" in capsys.readouterr().err
+
+
+def test_missing_key_in_list_element_names_path(tmp_path, capsys):
+    spec = {"holders": [{"name": "F", "shares": 1_000_000}],
+            "events": [{"type": "priced", "name": "A", "investors": [{"name": "VC", "amount": 1}]}]}
+    assert dil.main([_write(tmp_path, spec)]) == 2
+    assert "events[0].pre_money" in capsys.readouterr().err
+
+
+def test_shipped_example_keeps_clean_exit_code(capsys):
+    assert dil.main([str(HERE / "examples" / "multi-round.json")]) == 0
+    capsys.readouterr()
+
+
 def test_safe_preference_example_2x_round():
     spec = load("safe-preference-2x-round.json")
     _, res = dil.report(spec)

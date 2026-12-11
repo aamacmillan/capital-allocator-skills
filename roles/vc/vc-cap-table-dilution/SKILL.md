@@ -25,6 +25,7 @@ Always for more than one instrument or round. By hand only for a single priced r
 1. Build a model JSON. Start from `examples/multi-round.json` or `examples/yc-post-money-safe-check.json`. Event types and fields are documented in the script header.
 2. Run `python3 scripts/dilution.py model.json` (markdown) or add `--json`.
 3. Read the Checks section. Exit code 1 means ownership did not sum to 100%, a waterfall did not sum to the exit, a price failed to converge, or a SAFE was left unconverted. Fix the input; do not paste a failing model.
+   Exit codes: 0 = clean report; 1 = the analysis ran but the Checks section has warnings; 2 = input error (one line on stderr).
 4. Paste the tables into the answer with the conventions below.
 5. For founders and operators, always show ownership after each round, proceeds at three exits, and which series convert to common at each exit.
 

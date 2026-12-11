@@ -10,6 +10,8 @@ Usage:
   python3 dilution.py model.json --json     # machine-readable result
   python3 dilution.py model.json --out r.md # also write the report to a file
 
+Exit codes: 1 if the report has warnings (a check failed) else 0; 2 = input error (message on stderr).
+
 Event types (applied in order):
   issue     : issue common shares to a holder, by "shares" or by "pct_post"
               (holder ends with that % of fully diluted shares after issue).
@@ -47,6 +49,111 @@ Conventions and limits (state them in any report):
     from the waterfall. No dividends, no seniority stacks, no ratchets.
 """
 import argparse, json, sys
+
+class InputError(ValueError):
+    "Bad model input; the message names the offending key path."
+
+def require(obj, key, where):
+    "Return obj[key] or raise InputError naming the key path."
+    if not isinstance(obj, dict):
+        raise InputError(f"{where}: expected an object, got {type(obj).__name__}")
+    if key not in obj:
+        raise InputError(f"{where}.{key}: missing required key")
+    return obj[key]
+
+def num(v, where, positive=False, nonneg=False):
+    "Validate that v is a number (bool excluded) and optionally its sign."
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise InputError(f"{where}: expected a number, got {type(v).__name__}")
+    if positive and not v > 0:
+        raise InputError(f"{where}: must be greater than zero")
+    if nonneg and v < 0:
+        raise InputError(f"{where}: must be zero or more")
+    return float(v)
+
+def _pct(v, where):
+    p = num(v, where)
+    if not 0 < p < 1:
+        raise InputError(f"{where}: must be between 0 and 1")
+    return p
+
+def validate_event(e, w):
+    t = require(e, "type", w)
+    if t == "issue":
+        require(e, "holder", w)
+        if "shares" in e:
+            num(e["shares"], w + ".shares", positive=True)
+        else:
+            _pct(require(e, "pct_post", w), w + ".pct_post")
+    elif t == "pool":
+        _pct(require(e, "target_pct", w), w + ".target_pct")
+    elif t in ("safe", "note"):
+        require(e, "name", w)
+        num(require(e, "amount", w), w + ".amount", positive=True)
+        if e.get("cap") is not None:
+            num(e["cap"], w + ".cap", positive=True)
+        if e.get("discount") is not None:
+            d = num(e["discount"], w + ".discount", nonneg=True)
+            if d >= 1:
+                raise InputError(f"{w}.discount: must be less than 1")
+        if e.get("liq_pref") is not None:
+            num(e["liq_pref"], w + ".liq_pref", positive=True)
+        if e.get("kind", "post") not in ("pre", "post"):
+            raise InputError(f"{w}.kind: expected 'pre' or 'post'")
+        if t == "note":
+            if e.get("rate") is not None:
+                num(e["rate"], w + ".rate", nonneg=True)
+            if e.get("years") is not None:
+                num(e["years"], w + ".years", nonneg=True)
+    elif t == "priced":
+        num(require(e, "pre_money", w), w + ".pre_money", positive=True)
+        inv = require(e, "investors", w)
+        if not isinstance(inv, list) or not inv:
+            raise InputError(f"{w}.investors: expected a non-empty list")
+        for j, iv in enumerate(inv):
+            iw = f"{w}.investors[{j}]"
+            require(iv, "name", iw)
+            num(require(iv, "amount", iw), iw + ".amount", positive=True)
+        if e.get("pool_target_post") is not None:
+            _pct(e["pool_target_post"], w + ".pool_target_post")
+        if e.get("pool_timing", "pre") not in ("pre", "post"):
+            raise InputError(f"{w}.pool_timing: expected 'pre' or 'post'")
+        if e.get("liq_pref") is not None:
+            num(e["liq_pref"], w + ".liq_pref", positive=True)
+        if e.get("safe_liq_pref") is not None:
+            num(e["safe_liq_pref"], w + ".safe_liq_pref", positive=True)
+    else:
+        raise InputError(f"{w}.type: unknown event type {t!r}")
+
+def validate_spec(spec):
+    "Validate the whole model up front so bad input never reaches the arithmetic."
+    if not isinstance(spec, dict):
+        raise InputError(f"model: expected a JSON object at the top level, got {type(spec).__name__}")
+    holders = require(spec, "holders", "model")
+    if not isinstance(holders, list) or not holders:
+        raise InputError("model.holders: expected a non-empty list")
+    total = 0.0
+    for i, h in enumerate(holders):
+        w = f"holders[{i}]"
+        require(h, "name", w)
+        total += num(require(h, "shares", w), w + ".shares", nonneg=True)
+        if h.get("class", "common") not in ("common", "pool"):
+            raise InputError(f"{w}.class: expected 'common' or 'pool'")
+    if total <= 0:
+        raise InputError("model.holders: total shares must be greater than zero")
+    events = require(spec, "events", "model")
+    if not isinstance(events, list):
+        raise InputError("model.events: expected a list")
+    for i, e in enumerate(events):
+        validate_event(e, f"events[{i}]")
+    if "exits" in spec:
+        ex = spec["exits"]
+        if not isinstance(ex, list):
+            raise InputError("model.exits: expected a list")
+        for i, x in enumerate(ex):
+            num(x, f"exits[{i}]", positive=True)
+    if "currency" in spec and not isinstance(spec["currency"], str):
+        raise InputError("model.currency: expected a string")
 
 def money(x, cur):
     return f"{cur} {x:,.0f}"
@@ -268,6 +375,7 @@ class Model:
         return out, convert
 
 def report(spec):
+    validate_spec(spec)
     m = Model(spec)
     rounds = m.run(spec.get("events", []))
     cur = m.cur
@@ -320,9 +428,22 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("model"); ap.add_argument("--json", action="store_true"); ap.add_argument("--out")
     a = ap.parse_args(argv)
-    with open(a.model) as f:
-        spec = json.load(f)
-    md, res = report(spec)
+    try:
+        with open(a.model) as f:
+            spec = json.load(f)
+        md, res = report(spec)
+    except InputError as e:
+        print(f"error: dilution.py: {e}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"error: dilution.py: invalid JSON in {a.model} at line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: dilution.py: {a.model} is a directory, not a file", file=sys.stderr)
+        return 2
+    except (FileNotFoundError, PermissionError) as e:
+        print(f"error: dilution.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
+        return 2
     if a.out:
         with open(a.out, "w") as f:
             f.write(md)
