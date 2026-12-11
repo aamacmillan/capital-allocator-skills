@@ -43,6 +43,7 @@ HANDOFF  From: <skill>  To: <skill>  Date: <YYYY-MM-DD>
 Company / round / our role (lead, co-lead, follow)
 Verdict so far and the reason
 Evidence ledger extract (top 10 facts with tags)
+Checklist: every derived number is tagged [recomputed], [claim: not recomputed] or [mismatch]
 Red flags open (severity, owner, test)
 Numbers produced (script, input file)
 Decision needed, by whom, by when
