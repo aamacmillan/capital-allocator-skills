@@ -17,7 +17,7 @@ Not financial, investment, tax or legal advice. The script uses an operating cas
 ## Workflow
 
 1. Convert the model's monthly rows to the JSON format in the script header (see `examples/model-input.json`).
-2. Run `python3 scripts/model_check.py model.json`. Exit code 1 means at least one flag.
+2. Run `python3 scripts/model_check.py model.json`. Exit code 1 means at least one flag. Exit code 2 means the input file or a required field is missing or invalid (message on stderr).
 3. For each flag, find the cause in the model and either fix it or write the justification next to the assumption.
 4. Work through the structural checklist below; the script cannot see these.
 5. Re-run until flags are resolved or justified. Attach the final output to the data room.

@@ -57,3 +57,38 @@ def test_example_flags_forecast_and_cash():
     assert "forecast CMGR" in text
     assert "2027-03" in text and "bridge" in text
     assert "gross margin" in text
+
+
+def test_missing_file_clean_error(tmp_path, capsys):
+    assert mc.main([str(tmp_path / "nope.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "Traceback" not in err
+
+
+def test_invalid_json_clean_error(tmp_path, capsys):
+    p = tmp_path / "bad.json"
+    p.write_text("{not json")
+    assert mc.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "Traceback" not in err
+
+
+def test_empty_object_names_months(tmp_path, capsys):
+    p = tmp_path / "empty.json"
+    p.write_text("{}")
+    assert mc.main([str(p)]) == 2
+    assert "months" in capsys.readouterr().err
+
+
+def test_missing_cogs_names_path(tmp_path, capsys):
+    p = tmp_path / "nocogs.json"
+    p.write_text(json.dumps({"months": [{"month": "1", "revenue": 1, "opex": 1}]}))
+    assert mc.main([str(p)]) == 2
+    assert "months[0].cogs" in capsys.readouterr().err
+
+
+def test_example_exit_code_unchanged(capsys):
+    example = str(HERE / "examples" / "model-input.json")
+    assert mc.main([example]) == 1

@@ -22,6 +22,7 @@ Checks:
   burn multiple net burn / net new ARR over the last 3 months (ARR = 12 x MRR)
   CAC payback   (sales_marketing / new_customers) / (ARPA x gross margin), months
   growth        compounded monthly growth (CMGR) of actuals vs forecast
+Exit codes: 0 = no flags; 1 = report contains flags; 2 = input error (message on stderr).
 """
 import argparse
 import json
@@ -29,6 +30,39 @@ import sys
 
 DEFAULT_T = {"max_mom_growth": 0.15, "max_gm_jump": 0.10, "cash_tolerance": 0.01,
              "min_runway_months": 18, "max_forecast_vs_actual_growth": 1.5}
+
+
+class InputError(Exception):
+    pass
+
+
+def _is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def validate(spec):
+    if not isinstance(spec, dict):
+        raise InputError("model must be a JSON object")
+    months = spec.get("months")
+    if months is None:
+        raise InputError("missing key months")
+    if not isinstance(months, list) or not months:
+        raise InputError("months must be a non-empty list")
+    for i, m in enumerate(months):
+        if not isinstance(m, dict):
+            raise InputError(f"months[{i}] must be an object")
+        for k in ("revenue", "cogs", "opex"):
+            if k not in m:
+                raise InputError(f"missing key months[{i}].{k}")
+            if not _is_number(m[k]):
+                raise InputError(f"months[{i}].{k} must be a number")
+    t = spec.get("thresholds")
+    if t is not None:
+        if not isinstance(t, dict):
+            raise InputError("thresholds must be an object")
+        for k, v in t.items():
+            if not _is_number(v):
+                raise InputError(f"thresholds.{k} must be a number")
 
 
 def cmgr(series):
@@ -114,8 +148,20 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as fh:
-        spec = json.load(fh)
+    try:
+        with open(a.model) as fh:
+            spec = json.load(fh)
+    except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+        print(f"error: model_check.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"error: model_check.py: invalid JSON in {a.model}: line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    try:
+        validate(spec)
+    except InputError as e:
+        print(f"error: model_check.py: {e}", file=sys.stderr)
+        return 2
     md, res = report(spec)
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["flags"] else 0
