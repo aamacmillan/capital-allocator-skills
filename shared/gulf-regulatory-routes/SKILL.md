@@ -5,6 +5,8 @@ description: "Shared reference for UAE regulatory routes that affect startup inv
 
 # Gulf regulatory routes (UAE)
 
+The regulatory content in these skills was prepared from publicly available, open-source materials on the relevant laws and rules as of December 2026. It is general information, not legal advice; confirm with the regulator or qualified counsel before relying on it.
+
 Written as of 30 November 2026; source check updated 6 December 2026; coverage extended 11 December 2026, with each new point tagged by evidence status. Regulation in the UAE is changing quickly; check every point against the official source on the day you rely on it.
 
 **Not legal advice; verify with counsel.** This is a research map for investors and founders. It identifies questions to ask and documents to request. It does not tell anyone which licence they need.
