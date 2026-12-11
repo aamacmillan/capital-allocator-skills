@@ -87,6 +87,12 @@ def test_empty_object_exits_2_naming_key(tmp_path, capsys):
     assert code == 2 and "company" in err
 
 
+def test_zopa_only_input_needs_no_company(tmp_path, capsys):
+    spec = {"zopa": {"our_walk_away": 18, "their_estimated_walk_away": 22}}
+    code, err = _run(tmp_path, capsys, json.dumps(spec))
+    assert code == 0 and err == ""
+
+
 def test_offers_not_a_list_exits_2(tmp_path, capsys):
     code, err = _run(tmp_path, capsys, json.dumps({"company": {"common_shares": 10}, "offers": "x"}))
     assert code == 2 and "offers" in err

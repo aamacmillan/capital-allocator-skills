@@ -6,8 +6,8 @@ Part of capital-allocator-skills (Apache-2.0). Not legal or investment advice.
 
 Input:
   currency
-  company: {common_shares, existing_pool}   fully diluted shares before the round
-                                            (existing_pool = unissued options)
+  company: {common_shares, existing_pool}   required with offers; fully diluted shares
+                                            before the round (existing_pool = unissued options)
   offers: [{name, pre_money, amount, pool_target_post, pool_timing,
             liq_pref, participating, participation_cap}]
       pool_timing "pre" (default, the option pool shuffle) or "post"
@@ -57,15 +57,16 @@ def number(v, where, positive=False, unit=False):
 def validate(spec):
     if not isinstance(spec, dict):
         raise InputError("top level must be a JSON object")
-    c = require(spec, "company", "")
-    if not isinstance(c, dict):
-        raise InputError("company must be an object")
-    number(require(c, "common_shares", "company"), "company.common_shares", positive=True)
-    if "existing_pool" in c:
-        v = c["existing_pool"]
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
-            raise InputError("company.existing_pool must be a non-negative number")
     offers = spec.get("offers")
+    if offers:
+        c = require(spec, "company", "")
+        if not isinstance(c, dict):
+            raise InputError("company must be an object")
+        number(require(c, "common_shares", "company"), "company.common_shares", positive=True)
+        if "existing_pool" in c:
+            v = c["existing_pool"]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                raise InputError("company.existing_pool must be a non-negative number")
     if offers is not None:
         if not isinstance(offers, list):
             raise InputError("offers must be a list")
@@ -198,8 +199,8 @@ def score(sc):
 
 def report(spec):
     cur = spec.get("currency", "USD")
-    c = spec["company"]
-    common, pool0 = float(c["common_shares"]), float(c.get("existing_pool", 0))
+    c = spec.get("company") or {}
+    common, pool0 = float(c.get("common_shares", 0)), float(c.get("existing_pool", 0))
     res, L = {"offers": [], "warnings": []}, ["# Offer comparison", "", "Deterministic output of offer_compare.py. Not legal or investment advice.", ""]
     ex = [float(x) for x in spec.get("exits", [])]
     if spec.get("offers"):
