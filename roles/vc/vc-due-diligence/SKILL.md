@@ -61,15 +61,25 @@ For each finding: description, why it matters, remediation, time and cost to fix
 - [ ] Each regulated activity has a licence, or a written legal basis for not needing one
 - [ ] Founder background claims verified from independent sources
 
+### Recompute before you cite
+
+- Derived numbers (totals, per-month or per-year figures, percentages, ownership, runway, multiples, conversion rates, anything a note or the other side presents as the result of a calculation) must be recomputed from the base inputs before they are used or repeated. Never copy a derived figure from notes, a deck or a prior memo.
+- Show the formula and inputs next to the result, for example "recomputed: 1.8M / 24 months = 75k per month".
+- Tag each derived number with exactly one of: `[recomputed]` (we calculated it from base inputs, formula shown), `[claim: not recomputed]` (stated by the other side or in notes, base inputs missing), or `[mismatch: source says X, recomputed Y]` (do not use X; use Y and flag the discrepancy).
+- If base inputs are missing write "not provided"; never back-fill.
+- In the data room, any figure that is a total or a rate is recomputed from the underlying ledger or bank statements before it is cited.
+- Example: a note says "USD 1.8M over 24 months = 45k per month"; recomputed 1.8M / 24 = 75k per month, so the tag is [mismatch: source says 45k, recomputed 75k].
+
 ## Step 6: Report
 
 ```
 DILIGENCE REPORT: <company>, <date>, scope <...>
 Recommendation: GO / CONDITIONAL GO / NO-GO, with the three reasons that matter
-Red-flag register: | # | Issue | Module | Severity | Evidence | Remediation | Owner | Deadline |
+Red-flag register: | # | Issue | Module | Severity | Evidence (tagged [verified | claim | assumption | recomputed]) | Remediation | Owner | Deadline |
 Conditions precedent before funding
 Items for counsel, accountant, regulator
 Documents requested and not received
+Checklist: every derived number is tagged [recomputed], [claim: not recomputed] or [mismatch]
 ```
 
 See [examples/due-diligence-worked-example.md](examples/due-diligence-worked-example.md).
