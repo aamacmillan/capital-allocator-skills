@@ -6,6 +6,8 @@ Version 0.1.1. Author: Anna A. MacMillan.
 
 > Not financial, investment, tax or legal advice. The skills structure analysis and drafting; decisions and documents need qualified professionals. See [DISCLAIMER.md](DISCLAIMER.md).
 
+The regulatory content in these skills was prepared from publicly available, open-source materials on the relevant laws and rules as of December 2026. It is general information, not legal advice; confirm with the regulator or qualified counsel before relying on it.
+
 ## Structure
 
 ```

@@ -15,6 +15,7 @@ Fixes and additions after the first public commit (December 2026):
 - Changed: ATTRIBUTION.md uses the current upstream repository name, skala-io/skala-legal-skills.
 - Changed: input error messages of all scripts now use one format, "error: <script>.py: <plain message>" with exit code 2 (for example "file not found: <path>", "permission denied: <path>", "<path> is a directory", "invalid JSON in <path> at line L, column C: ..."). funnel.py messages now carry the script name; its exit codes are unchanged.
 - Changed: the UAE finder, introducer and promotion notes now cite primary sources (Federal Decree-Law No. 33 of 2025, the CMA Rulebook and glossary, the DFSA GEN module and the ADGM FSMR); where the application to a specific arrangement is not confirmed, the text says to verify with the regulator or counsel.
+- Added: a short note in the README and the UAE regulatory reference that the regulatory content was prepared from publicly available, open-source materials as of December 2026 and is general information, not legal advice.
 
 ## 0.1.0
 
