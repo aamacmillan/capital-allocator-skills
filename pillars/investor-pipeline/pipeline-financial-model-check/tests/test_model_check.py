@@ -89,6 +89,12 @@ def test_missing_cogs_names_path(tmp_path, capsys):
     assert "months[0].cogs" in capsys.readouterr().err
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "nope.json")
+    assert mc.main([p]) == 2
+    assert capsys.readouterr().err == f"error: model_check.py: file not found: {p}\n"
+
+
 def test_example_exit_code_unchanged(capsys):
     example = str(HERE / "examples" / "model-input.json")
     assert mc.main([example]) == 1

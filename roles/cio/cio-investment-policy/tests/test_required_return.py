@@ -106,6 +106,12 @@ def test_main_negative_value_exits_2(tmp_path, capsys):
     assert "Traceback" not in err
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "nope.json")
+    assert rr.main([p]) == 2
+    assert capsys.readouterr().err == f"error: required_return.py: file not found: {p}\n"
+
+
 def test_shipped_example_keeps_exit_code():
     example = HERE / "examples" / "required-return-input.json"
     assert rr.main([str(example)]) == 0

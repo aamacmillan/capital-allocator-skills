@@ -151,11 +151,20 @@ def main(argv=None):
     try:
         with open(a.model) as fh:
             spec = json.load(fh)
-    except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+    except FileNotFoundError:
+        print(f"error: model_check.py: file not found: {a.model}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: model_check.py: {a.model} is a directory", file=sys.stderr)
+        return 2
+    except PermissionError:
+        print(f"error: model_check.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as e:
         print(f"error: model_check.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
         return 2
     except json.JSONDecodeError as e:
-        print(f"error: model_check.py: invalid JSON in {a.model}: line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        print(f"error: model_check.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
         return 2
     try:
         validate(spec)

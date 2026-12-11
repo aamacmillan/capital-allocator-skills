@@ -91,5 +91,11 @@ def test_main_string_instead_of_list(tmp_path, capsys):
     assert "manager" in err
 
 
+def test_missing_file_exact_message(tmp_path, capsys):
+    p = str(tmp_path / "nope.json")
+    assert ms.main([p]) == 2
+    assert capsys.readouterr().err == f"error: manager_stats.py: file not found: {p}\n"
+
+
 def test_main_example_exit_code(capsys):
     assert ms.main([str(HERE / "examples" / "manager-stats-input.json")]) == 0

@@ -118,14 +118,23 @@ def main(argv=None):
         with open(a.model) as f:
             spec = json.load(f)
         validate(spec)
+    except FileNotFoundError:
+        print(f"error: required_return.py: file not found: {a.model}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: required_return.py: {a.model} is a directory", file=sys.stderr)
+        return 2
+    except PermissionError:
+        print(f"error: required_return.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"error: required_return.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
+        return 2
     except json.JSONDecodeError as e:
-        print(f"error: required_return.py: invalid JSON in {a.model} at line {e.lineno} column {e.colno}", file=sys.stderr)
+        print(f"error: required_return.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
         return 2
     except InputError as e:
         print(f"error: required_return.py: {e}", file=sys.stderr)
-        return 2
-    except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
-        print(f"error: required_return.py: cannot read {a.model}: {e.strerror}", file=sys.stderr)
         return 2
     md, res = report(spec)
     print(json.dumps(res, indent=2) if a.json else md)
