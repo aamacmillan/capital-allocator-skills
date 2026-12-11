@@ -24,6 +24,7 @@ Metrics:
 """
 import argparse
 import csv
+import errno
 import datetime as dt
 import json
 import sys
@@ -38,6 +39,16 @@ DEFAULT_CADENCE = {"identified": 30, "qualified": 21, "intro_requested": 7, "fir
 
 def parse_date(s):
     return dt.date.fromisoformat(s.strip())
+
+
+def file_error(e, path):
+    if e.errno == errno.ENOENT:
+        return f"file not found: {path}"
+    if e.errno == errno.EISDIR:
+        return f"{path} is a directory"
+    if e.errno in (errno.EACCES, errno.EPERM):
+        return f"permission denied: {path}"
+    return f"cannot read {path}: {e.strerror or e}"
 
 
 def analyse(rows, cfg=None):
@@ -124,7 +135,7 @@ def main(argv=None):
         with open(a.csv, newline="") as f:
             rows = list(csv.DictReader(f))
     except OSError as e:
-        print(f"error: cannot read {a.csv}: {e.strerror}", file=sys.stderr)
+        print(f"error: funnel.py: {file_error(e, a.csv)}", file=sys.stderr)
         return 2
     cfg = {}
     if a.config:
@@ -132,10 +143,10 @@ def main(argv=None):
             with open(a.config) as f:
                 cfg = json.load(f)
         except OSError as e:
-            print(f"error: cannot read {a.config}: {e.strerror}", file=sys.stderr)
+            print(f"error: funnel.py: {file_error(e, a.config)}", file=sys.stderr)
             return 2
         except json.JSONDecodeError as e:
-            print(f"error: invalid JSON in {a.config}: {e}", file=sys.stderr)
+            print(f"error: funnel.py: invalid JSON in {a.config} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
             return 2
     md, res = report(rows, cfg)
     print(json.dumps(res, indent=2) if a.json else md)

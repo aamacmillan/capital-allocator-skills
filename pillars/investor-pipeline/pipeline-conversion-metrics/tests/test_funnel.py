@@ -60,3 +60,10 @@ def test_cli(capsys):
     rc = fn.main([str(HERE / "examples" / "pipeline.csv"), "--config", str(HERE / "examples" / "config.json")])
     assert rc == 0
     assert "Coverage of target" in capsys.readouterr().out
+
+
+def test_missing_file(capsys):
+    missing = str(HERE / "examples" / "no_such_file.csv")
+    rc = fn.main([missing])
+    assert rc == 2
+    assert capsys.readouterr().err == f"error: funnel.py: file not found: {missing}\n"
