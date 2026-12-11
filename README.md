@@ -151,6 +151,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence and attribution
 
-Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md). Some reference files are adapted from skala-io/legal-skills (Apache-2.0) and mohitagw15856/pm-claude-skills (MIT).
+Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md). Some reference files are adapted from skala-io/skala-legal-skills (Apache-2.0) and mohitagw15856/pm-claude-skills (MIT).
 
 Check figures and sources before relying on them.
