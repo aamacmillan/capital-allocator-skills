@@ -2,7 +2,7 @@
 
 Agent skills for people who allocate capital and people who raise it: a chief investment officer, a venture investor, and founders or managers running a raise or a negotiation. Each skill is a folder with a `SKILL.md` (the [Agent Skills](https://agentskills.io) format used by Claude Code, Cursor and other agents), checklists, output templates, worked examples on fictional companies, and, where there is maths, a deterministic Python script with tests.
 
-Version 0.1. Author: Anna A. MacMillan.
+Version 0.1.1. Author: Anna A. MacMillan.
 
 > Not financial, investment, tax or legal advice. The skills structure analysis and drafting; decisions and documents need qualified professionals. See [DISCLAIMER.md](DISCLAIMER.md).
 
