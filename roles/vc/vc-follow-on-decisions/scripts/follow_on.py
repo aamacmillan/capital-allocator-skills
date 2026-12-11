@@ -28,6 +28,10 @@ Conventions: ownership maths on a fully diluted basis; proceeds ignore
 liquidation preferences (run the cap-table-dilution waterfall when a
 preference stack matters); expected values are probability weighted, not
 forecasts.
+
+Usage:
+  follow_on.py <model.json> [--json]
+  Exit codes: 1 if the report has warnings else 0; 2 = input error (message on stderr)
 """
 import argparse
 import json
