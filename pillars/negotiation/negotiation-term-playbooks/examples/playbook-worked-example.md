@@ -10,6 +10,7 @@ Fictional example. Company, fund and numbers are invented.
 | Protective provisions | Includes annual budget approval | Series-level matters only | Debt threshold USD 1m | | Counsel |
 | Founder vesting | Re-vest 4 years from close | 40% vested at signing, 3 years for the rest, double trigger 100% | 25% vested, double trigger 50% | | Counsel |
 | No-shop | 60 days | 30 days | 45 days | | Counsel |
+| Adviser fees | 2% of all capital raised, 12 month tail on any introduced investor, USD 15k monthly retainer not credited | 2% of introduced capital only, 6 month tail on a named list, retainer credited against success fee, expenses capped at USD 10k | 2% of introduced capital, 12 month tail on a named list, retainer credited at 50%, expenses capped at USD 20k | Accept a USD 25k minimum fee on the first closing | CEO |
 
 Priority order: preference, pool, board. Valuation is the trade currency.
 
