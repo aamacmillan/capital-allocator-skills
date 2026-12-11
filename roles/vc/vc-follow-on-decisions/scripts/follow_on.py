@@ -34,6 +34,85 @@ import json
 import sys
 
 
+class InputError(Exception):
+    "Bad input: message is printed as one line on stderr and the exit code is 2"
+
+
+def require(obj, key, where):
+    if not isinstance(obj, dict):
+        raise InputError(f"{where} must be an object, got {type(obj).__name__}")
+    if key not in obj:
+        raise InputError(f"missing key {where}.{key}")
+    return obj[key]
+
+
+def num(val, where, positive=False):
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise InputError(f"{where} must be a number, got {type(val).__name__}")
+    if positive and val <= 0:
+        raise InputError(f"{where} must be positive, got {val}")
+    return float(val)
+
+
+def validate(spec):
+    "Check the whole spec up front so the maths never sees bad input"
+    if not isinstance(spec, dict):
+        raise InputError(f"top level must be a JSON object, got {type(spec).__name__}")
+    if not any(k in spec for k in ("position", "round", "scenarios", "reserves")):
+        raise InputError("missing key position (the model has no position, round, scenarios or reserves)")
+    pos, rnd = spec.get("position"), spec.get("round")
+    if pos is not None:
+        own = num(require(pos, "ownership", "position"), "position.ownership")
+        if not 0 <= own < 1:
+            raise InputError(f"position.ownership must be in [0, 1), got {own}")
+        if "entry_post_money" in pos:
+            num(pos["entry_post_money"], "position.entry_post_money", positive=True)
+    if rnd is not None:
+        pre = num(require(rnd, "pre_money", "round"), "round.pre_money", positive=True)
+        amount = num(require(rnd, "amount", "round"), "round.amount", positive=True)
+        pool = num(rnd.get("pool_increase_post", 0.0), "round.pool_increase_post")
+        part = num(rnd.get("participation", 1.0), "round.participation")
+        if pool < 0:
+            raise InputError(f"round.pool_increase_post must not be negative, got {pool}")
+        if part < 0:
+            raise InputError(f"round.participation must not be negative, got {part}")
+        if amount / (pre + amount) + pool >= 1:
+            raise InputError("round.amount plus round.pool_increase_post must be below 100% of post-money")
+    if "scenarios" in spec:
+        sc = spec["scenarios"]
+        if not isinstance(sc, list):
+            raise InputError(f"scenarios must be a list, got {type(sc).__name__}")
+        total = 0.0
+        for i, s in enumerate(sc):
+            w = f"scenarios[{i}]"
+            require(s, "name", w)
+            total += num(require(s, "prob", w), w + ".prob")
+            num(require(s, "exit_equity_value", w), w + ".exit_equity_value")
+        if sc and abs(total - 1) > 1e-9:
+            raise InputError(f"scenario probabilities sum to {total:.6f}, not 1")
+    if "retention_to_exit" in spec:
+        num(spec["retention_to_exit"], "retention_to_exit")
+    if "hurdle_multiple" in spec:
+        num(spec["hurdle_multiple"], "hurdle_multiple")
+    if "reserves" in spec:
+        rv = spec["reserves"]
+        num(require(rv, "initial_check", "reserves"), "reserves.initial_check", positive=True)
+        rounds = require(rv, "rounds", "reserves")
+        if not isinstance(rounds, list):
+            raise InputError(f"reserves.rounds must be a list, got {type(rounds).__name__}")
+        for i, r in enumerate(rounds):
+            w = f"reserves.rounds[{i}]"
+            require(r, "name", w)
+            p = num(require(r, "graduation_prob", w), w + ".graduation_prob")
+            if not 0 <= p <= 1:
+                raise InputError(f"{w}.graduation_prob must be in [0, 1], got {p}")
+            num(require(r, "check", w), w + ".check", positive=True)
+        if "companies" in rv:
+            c = rv["companies"]
+            if isinstance(c, bool) or not isinstance(c, int) or c < 1:
+                raise InputError(f"reserves.companies must be a positive integer, got {c}")
+
+
 def pro_rata(ownership, pre_money, amount, pool_increase_post=0.0, participation=1.0):
     if not 0 <= ownership < 1:
         raise ValueError("ownership must be in [0, 1)")
@@ -150,9 +229,26 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as f:
-        spec = json.load(f)
-    md, res = report(spec)
+    try:
+        with open(a.model) as f:
+            spec = json.load(f)
+        validate(spec)
+        md, res = report(spec)
+    except json.JSONDecodeError as e:
+        print(f"error: follow_on.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: follow_on.py: {a.model} is a directory, not a file", file=sys.stderr)
+        return 2
+    except FileNotFoundError:
+        print(f"error: follow_on.py: cannot open {a.model}: file not found", file=sys.stderr)
+        return 2
+    except PermissionError:
+        print(f"error: follow_on.py: cannot open {a.model}: permission denied", file=sys.stderr)
+        return 2
+    except InputError as e:
+        print(f"error: follow_on.py: {e}", file=sys.stderr)
+        return 2
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0
 

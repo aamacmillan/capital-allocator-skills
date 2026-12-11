@@ -20,6 +20,8 @@ Not financial, investment, tax or legal advice.
 
 ## Formulas (implemented in `scripts/follow_on.py`)
 
+- Script exit codes: 1 when the report carries warnings, 0 otherwise; 2 for input errors (one `error:` line on stderr).
+
 - Ownership if we pass = current x (1 - amount / post-money - pool increase).
 - Contractual pro rata cheque = current ownership x round amount. Ownership if we invest = ownership if pass + cheque / post-money.
 - Cheque to fully maintain ownership (covers pool dilution) = (current - ownership if pass) x post-money.

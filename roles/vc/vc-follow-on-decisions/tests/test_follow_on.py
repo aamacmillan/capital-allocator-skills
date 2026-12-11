@@ -65,6 +65,45 @@ def test_example_report_runs(capsys):
     assert "Reserve ratio" in out and "Hurdle" in out
 
 
+def test_missing_file_exits_2(capsys):
+    assert fo.main([str(HERE / "no-such-file.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "Traceback" not in err
+
+
+def test_invalid_json_exits_2(capsys, tmp_path):
+    p = tmp_path / "bad.json"
+    p.write_text("{oops")
+    assert fo.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "line" in err and "Traceback" not in err
+
+
+def test_empty_object_names_key(capsys, tmp_path):
+    p = tmp_path / "empty.json"
+    p.write_text("{}")
+    assert fo.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "position" in err
+
+
+def test_string_where_list_expected(capsys, tmp_path):
+    p = tmp_path / "notalist.json"
+    p.write_text(json.dumps({"scenarios": "win"}))
+    assert fo.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "scenarios" in err
+
+
+def test_missing_key_in_list_element(capsys, tmp_path):
+    p = tmp_path / "missing.json"
+    p.write_text(json.dumps({"reserves": {"initial_check": 1e6,
+                                          "rounds": [{"name": "A", "graduation_prob": 0.5}]}}))
+    assert fo.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "reserves.rounds[0].check" in err
+
+
 def test_example_numbers():
     spec = json.loads((HERE / "examples" / "follow-on-input.json").read_text())
     _, res = fo.report(spec)
