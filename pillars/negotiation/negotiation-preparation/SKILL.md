@@ -27,6 +27,8 @@ Not legal, tax or investment advice.
 
 ## Decision rules
 
+- `scripts/offer_compare.py` exits 1 when the report has warnings, 0 otherwise, and 2 for input errors (one line on stderr).
+
 - A higher headline with a larger pre-money pool or participation can pay common holders less at modest exits. Decide on the proceeds table.
 - If your BATNA is weak (under six months of runway, no other offer), say so in the plan and prioritise certainty and speed over price.
 - Never reveal the walk-away. Do share interests when that helps the other side find a package that works.

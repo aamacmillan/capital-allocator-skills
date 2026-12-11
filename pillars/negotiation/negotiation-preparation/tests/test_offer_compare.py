@@ -61,6 +61,47 @@ def test_scorecard():
         oc.score({"issues": {"a": 1}, "packages": {"x": {}}})
 
 
+def _run(tmp_path, capsys, text, name="model.json"):
+    p = tmp_path / name
+    p.write_text(text)
+    code = oc.main([str(p)])
+    return code, capsys.readouterr().err
+
+
+def test_missing_file_exits_2(tmp_path, capsys):
+    code = oc.main([str(tmp_path / "nope.json")])
+    err = capsys.readouterr().err
+    assert code == 2
+    assert err.startswith("error:")
+    assert "Traceback" not in err
+
+
+def test_invalid_json_exits_2_with_position(tmp_path, capsys):
+    code, err = _run(tmp_path, capsys, "{")
+    assert code == 2
+    assert err.startswith("error:") and "line" in err and "Traceback" not in err
+
+
+def test_empty_object_exits_2_naming_key(tmp_path, capsys):
+    code, err = _run(tmp_path, capsys, "{}")
+    assert code == 2 and "company" in err
+
+
+def test_offers_not_a_list_exits_2(tmp_path, capsys):
+    code, err = _run(tmp_path, capsys, json.dumps({"company": {"common_shares": 10}, "offers": "x"}))
+    assert code == 2 and "offers" in err
+
+
+def test_missing_offer_key_exits_2_naming_path(tmp_path, capsys):
+    spec = {"company": {"common_shares": 10}, "offers": [{"name": "a", "amount": 2e6}]}
+    code, err = _run(tmp_path, capsys, json.dumps(spec))
+    assert code == 2 and "offers[0].pre_money" in err
+
+
+def test_example_keeps_exit_code(capsys):
+    assert oc.main([str(HERE / "examples" / "offers-input.json")]) == 0
+
+
 def test_example_cleaner_terms_pay_common_more_in_middle_exit():
     spec = json.loads((HERE / "examples" / "offers-input.json").read_text())
     _, res = oc.report(spec)

@@ -21,10 +21,108 @@ Single new series, one preferred class, no existing preferred. For stacked
 series and SAFE conversion use the cap-table-dilution script instead.
 Effective pre-money = headline pre-money minus the value, at the round price,
 of pool shares created before the round (the pool shuffle).
+
+Usage:
+  offer_compare.py model.json [--json]
+
+Exit codes: 1 if the report has warnings, else 0; 2 = input error (message on stderr)
 """
 import argparse
 import json
 import sys
+
+
+class InputError(Exception):
+    """Bad input; the message names the key path or location that is wrong."""
+
+
+def require(obj, key, where):
+    if not isinstance(obj, dict):
+        raise InputError(f"{where or 'input'} must be an object")
+    if key not in obj:
+        raise InputError(f"missing key {where}.{key}" if where else f"missing key {key}")
+    return obj[key]
+
+
+def number(v, where, positive=False, unit=False):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise InputError(f"{where} must be a number")
+    if positive and v <= 0:
+        raise InputError(f"{where} must be positive")
+    if unit and not 0 <= v < 1:
+        raise InputError(f"{where} must be between 0 and 1")
+    return float(v)
+
+
+def validate(spec):
+    if not isinstance(spec, dict):
+        raise InputError("top level must be a JSON object")
+    c = require(spec, "company", "")
+    if not isinstance(c, dict):
+        raise InputError("company must be an object")
+    number(require(c, "common_shares", "company"), "company.common_shares", positive=True)
+    if "existing_pool" in c:
+        v = c["existing_pool"]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+            raise InputError("company.existing_pool must be a non-negative number")
+    offers = spec.get("offers")
+    if offers is not None:
+        if not isinstance(offers, list):
+            raise InputError("offers must be a list")
+        for i, o in enumerate(offers):
+            w = f"offers[{i}]"
+            if not isinstance(o, dict):
+                raise InputError(f"{w} must be an object")
+            if not isinstance(require(o, "name", w), str):
+                raise InputError(f"{w}.name must be a string")
+            pre = number(require(o, "pre_money", w), f"{w}.pre_money", positive=True)
+            amt = number(require(o, "amount", w), f"{w}.amount", positive=True)
+            tgt = o.get("pool_target_post", 0) or 0
+            number(tgt, f"{w}.pool_target_post", unit=True)
+            timing = o.get("pool_timing", "pre")
+            if timing not in ("pre", "post"):
+                raise InputError(f"{w}.pool_timing must be 'pre' or 'post'")
+            if timing == "pre" and tgt and tgt * (1 + amt / pre) >= 1:
+                raise InputError(f"{w}.pool_target_post is too large for this round size")
+            number(o.get("liq_pref", 1.0), f"{w}.liq_pref", positive=True)
+            if not isinstance(o.get("participating", False), bool):
+                raise InputError(f"{w}.participating must be a boolean")
+            cap = o.get("participation_cap")
+            if cap is not None:
+                number(cap, f"{w}.participation_cap", positive=True)
+    exits = spec.get("exits")
+    if exits is not None:
+        if not isinstance(exits, list):
+            raise InputError("exits must be a list")
+        for i, x in enumerate(exits):
+            number(x, f"exits[{i}]")
+    z = spec.get("zopa")
+    if z is not None:
+        if not isinstance(z, dict):
+            raise InputError("zopa must be an object")
+        number(require(z, "our_walk_away", "zopa"), "zopa.our_walk_away")
+        number(require(z, "their_estimated_walk_away", "zopa"), "zopa.their_estimated_walk_away")
+        if not isinstance(z.get("higher_is_better_for_us", True), bool):
+            raise InputError("zopa.higher_is_better_for_us must be a boolean")
+    sc = spec.get("scorecard")
+    if sc is not None:
+        if not isinstance(sc, dict):
+            raise InputError("scorecard must be an object")
+        issues = require(sc, "issues", "scorecard")
+        packages = require(sc, "packages", "scorecard")
+        if not isinstance(issues, dict) or not issues:
+            raise InputError("scorecard.issues must be a non-empty object of weights")
+        for k, w in issues.items():
+            number(w, f"scorecard.issues.{k}")
+        if sum(float(w) for w in issues.values()) <= 0:
+            raise InputError("scorecard.issues weights must sum to a positive number")
+        if not isinstance(packages, dict):
+            raise InputError("scorecard.packages must be an object")
+        for name, s in packages.items():
+            if not isinstance(s, dict):
+                raise InputError(f"scorecard.packages.{name} must be an object")
+            for k, v in s.items():
+                number(v, f"scorecard.packages.{name}.{k}")
 
 
 def offer_economics(common, pool0, o):
@@ -139,8 +237,13 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as fh:
-        spec = json.load(fh)
+    try:
+        with open(a.model) as fh:
+            spec = json.load(fh)
+        validate(spec)
+    except (InputError, FileNotFoundError, PermissionError, IsADirectoryError, json.JSONDecodeError) as exc:
+        print(f"error: offer_compare.py: {exc}", file=sys.stderr)
+        return 2
     md, res = report(spec)
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0
