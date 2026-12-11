@@ -57,6 +57,8 @@ def number(v, where, positive=False, unit=False):
 def validate(spec):
     if not isinstance(spec, dict):
         raise InputError("top level must be a JSON object")
+    if not any(spec.get(k) for k in ("offers", "zopa", "scorecard")):
+        raise InputError("nothing to compare: provide at least one of offers, zopa or scorecard")
     offers = spec.get("offers")
     if offers:
         c = require(spec, "company", "")

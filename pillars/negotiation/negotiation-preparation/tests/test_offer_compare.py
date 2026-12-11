@@ -84,7 +84,7 @@ def test_invalid_json_exits_2_with_position(tmp_path, capsys):
 
 def test_empty_object_exits_2_naming_key(tmp_path, capsys):
     code, err = _run(tmp_path, capsys, "{}")
-    assert code == 2 and "company" in err
+    assert code == 2 and "offers" in err
 
 
 def test_zopa_only_input_needs_no_company(tmp_path, capsys):
