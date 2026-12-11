@@ -54,7 +54,7 @@ Decision needed and by whom:
 
 ## Standing rules
 
-- Evidence tags on every material number: verified fact, manager or company claim, or our assumption, with source and as-of date.
+- Evidence tags on every material number: `[verified | claim | assumption | recomputed]` (verified = checked against a primary source we read; claim = stated by the counterparty; assumption = ours; recomputed = our own calculation from base inputs, with the formula shown), with source and as-of date.
 - Use the scripts for arithmetic. Paste their output and keep the input JSON with the work.
 - One recommendation per decision. If two options are close, say which you prefer and why.
 - Prepare decisions; never execute trades, sign subscription documents or instruct custodians.

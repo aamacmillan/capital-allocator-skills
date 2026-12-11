@@ -108,6 +108,17 @@ Every script accepts `--json` for machine-readable output.
 
 See [ROADMAP.md](ROADMAP.md).
 
+### Evidence tags
+
+Every material number carries one of four tags: `[verified | claim | assumption | recomputed]`.
+
+- `verified`: checked against a primary source we read.
+- `claim`: stated by the counterparty (founder, manager, company).
+- `assumption`: ours.
+- `recomputed`: our own calculation from base inputs, with the formula shown.
+
+The UAE regulatory skill additionally uses source-status tags: `[verified: official text read <date>]`, `[reported by secondary source, verify]`, `[not verified, verify with counsel]`.
+
 ## Quality rules
 
 - Worked examples use fictional companies and say so.

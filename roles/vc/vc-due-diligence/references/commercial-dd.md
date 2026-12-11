@@ -1,6 +1,6 @@
 # Commercial, team, unit-economics and fintech diligence modules
 
-Written for capital-allocator-skills (first principles). Each item is a question to answer with evidence. Tag answers as verified fact, founder claim or our assumption, with source and date.
+Written for capital-allocator-skills (first principles). Each item is a question to answer with evidence. Tag answers `[verified | claim | assumption | recomputed]` (verified = checked against a primary source we read; claim = stated by the counterparty; assumption = ours; recomputed = our own calculation from base inputs, with the formula shown), with source and date.
 
 ## 1. Market
 - Who exactly is the first customer segment, and how many of them exist? Show the count and the source.

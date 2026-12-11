@@ -17,7 +17,7 @@ Not financial, investment, tax or legal advice. The committee decides; this skil
 
 ## Workflow
 
-1. **Pre-read standard.** Circulated at least three business days before the meeting. One memo per decision. Every material number carries an evidence tag: `[verified | claim | assumption] · source · as-of date`.
+1. **Pre-read standard.** Circulated at least three business days before the meeting. One memo per decision. Every material number carries an evidence tag: `[verified | claim | assumption | recomputed] · source · as-of date`. Definitions: verified = checked against a primary source we read; claim = stated by the counterparty (founder, manager, company); assumption = ours; recomputed = our own calculation from base inputs, with the formula shown.
 2. **Write the memo** using [references/ic-memo-template.md](references/ic-memo-template.md). Lead with the decision requested and the deal line (amount, instrument, valuation, ownership).
 3. **Pre-mortem.** Three most likely ways the decision fails, each with a leading indicator and the date it would show.
 4. **Partner-room challenge.** Before the meeting, run the four-voice debate in [references/partner-room-debate.md](references/partner-room-debate.md). Record which objections are answered, which are open, and which are structural.

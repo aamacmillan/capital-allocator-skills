@@ -1,6 +1,6 @@
 # Manager due diligence checklist
 
-Written from first principles for capital-allocator-skills. Tag each answer: verified, manager claim, or our assumption, with source and date.
+Written from first principles for capital-allocator-skills. Tag each answer `[verified | claim | assumption | recomputed]` (verified = checked against a primary source we read; claim = stated by the counterparty; assumption = ours; recomputed = our own calculation from base inputs, with the formula shown), with source and date.
 
 ## People and incentives
 - [ ] Who makes the final investment decision, and who has left in the last five years
