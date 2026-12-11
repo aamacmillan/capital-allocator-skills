@@ -26,6 +26,8 @@ Not legal, tax or investment advice.
 7. **Scorecard.** Weight the issues (economics, control, speed and certainty, partner fit) and score each package 0 to 10. The script ranks packages.
 8. **Plan.** Write the one-page plan below.
 
+Exit codes for `scripts/offer_compare.py` and `scripts/fee_deal_compare.py`: 0 = report produced without warnings; 1 = report produced with warnings; 2 = input error (missing or invalid file, missing key, invalid value; one line on stderr).
+
 ## Decision rules
 
 - `scripts/offer_compare.py` exits 1 when the report has warnings, 0 otherwise, and 2 for input errors (one line on stderr).
