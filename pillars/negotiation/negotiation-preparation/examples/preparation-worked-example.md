@@ -26,3 +26,11 @@ Scorecard: Fund Y 7.20, Fund X 5.90
 - Preferred package: Fund Y. Ask: pre-money USD 22m (top of the estimated ZOPA). Trade available: accept Fund Y's request for a board observer seat in exchange.
 - Use Fund X's offer as the BATNA. Do not disclose its terms; disclose that a competing offer exists, which is true.
 - Walk-away with Fund Y: USD 18m pre-money, 1x non-participating, pool no larger than 12%.
+
+## Fee deal example
+
+Fictional adviser fee proposals for the same raise, compared with:
+
+```
+python3 scripts/fee_deal_compare.py examples/fee-deals-input.json
+```
