@@ -22,6 +22,16 @@ Not financial, investment, tax or legal advice. The script uses an operating cas
 4. Work through the structural checklist below; the script cannot see these.
 5. Re-run until flags are resolved or justified. Attach the final output to the data room.
 
+## Recompute before you cite
+
+Before comparing with the model's stated outputs, recompute headline outputs from the base rows (runway = last cash / average net burn of the last three months, gross margin = (revenue - cogs) / revenue, month-on-month growth, implied customer counts), using `scripts/model_check.py` where it covers them, and tag mismatches as below.
+
+- Derived numbers (totals, per-month or per-year figures, percentages, ownership, runway, multiples, conversion rates, anything a note or the other side presents as the result of a calculation) must be recomputed from the base inputs before they are used or repeated. Never copy a derived figure from notes, a deck or a prior memo.
+- Show the formula and inputs next to the result, for example "recomputed: 1.8M / 24 months = 75k per month".
+- Tag each derived number with exactly one of: `[recomputed]` (we calculated it from base inputs, formula shown), `[claim: not recomputed]` (stated by the other side or in notes, base inputs missing), or `[mismatch: source says X, recomputed Y]` (do not use X; use Y and flag the discrepancy).
+- If base inputs are missing write "not provided"; never back-fill.
+- Example: a note says "USD 1.8M over 24 months = 45k per month"; recomputed 1.8M / 24 = 75k per month, so the tag is [mismatch: source says 45k, recomputed 75k].
+
 ## What the script checks
 
 | Check | Rule | Default threshold |
@@ -53,6 +63,7 @@ Script output (flags and metrics)
 Causes and fixes for each flag
 Structural checklist results
 Downside case runway
+Every derived number is tagged [recomputed], [claim: not recomputed] or [mismatch]
 Sign-off: flags resolved / justified (list)
 ```
 
