@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-11)
 
 Fixes and additions after the first public commit (December 2026):
 
@@ -13,6 +13,8 @@ Fixes and additions after the first public commit (December 2026):
 - Changed: evidence tags are `[verified | claim | assumption | recomputed]` across the suite; the README defines them.
 - Changed: the default stage probabilities and cadences for `pipeline-conversion-metrics` are listed in its SKILL.md.
 - Changed: ATTRIBUTION.md uses the current upstream repository name, skala-io/skala-legal-skills.
+- Changed: input error messages of all scripts now use one format, "error: <script>.py: <plain message>" with exit code 2 (for example "file not found: <path>", "permission denied: <path>", "<path> is a directory", "invalid JSON in <path> at line L, column C: ..."). funnel.py messages now carry the script name; its exit codes are unchanged.
+- Changed: the UAE finder, introducer and promotion notes now cite primary sources (Federal Decree-Law No. 33 of 2025, the CMA Rulebook and glossary, the DFSA GEN module and the ADGM FSMR); where the application to a specific arrangement is not confirmed, the text says to verify with the regulator or counsel.
 
 ## 0.1.0
 
