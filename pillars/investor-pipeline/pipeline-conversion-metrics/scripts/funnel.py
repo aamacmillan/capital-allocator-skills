@@ -120,12 +120,23 @@ def main(argv=None):
     ap.add_argument("--config")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.csv, newline="") as f:
-        rows = list(csv.DictReader(f))
+    try:
+        with open(a.csv, newline="") as f:
+            rows = list(csv.DictReader(f))
+    except OSError as e:
+        print(f"error: cannot read {a.csv}: {e.strerror}", file=sys.stderr)
+        return 2
     cfg = {}
     if a.config:
-        with open(a.config) as f:
-            cfg = json.load(f)
+        try:
+            with open(a.config) as f:
+                cfg = json.load(f)
+        except OSError as e:
+            print(f"error: cannot read {a.config}: {e.strerror}", file=sys.stderr)
+            return 2
+        except json.JSONDecodeError as e:
+            print(f"error: invalid JSON in {a.config}: {e}", file=sys.stderr)
+            return 2
     md, res = report(rows, cfg)
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["errors"] else 0
