@@ -36,6 +36,65 @@ def test_good_leaver_keeps_vested():
     assert r["total_value"] == pytest.approx(500 * 2.0 + 500 * 0.01)
 
 
+def test_missing_file_exits_2(capsys):
+    assert ff.main(["no_such_file.json"]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "Traceback" not in err
+
+
+def test_invalid_json_exits_2(tmp_path, capsys):
+    p = tmp_path / "bad.json"
+    p.write_text("{")
+    assert ff.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "line 1" in err
+    assert "Traceback" not in err
+
+
+def test_empty_object_names_key(tmp_path, capsys):
+    p = tmp_path / "empty.json"
+    p.write_text("{}")
+    assert ff.main([str(p)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+    assert "fees" in err
+
+
+def test_string_where_object_expected(tmp_path, capsys):
+    p = tmp_path / "str.json"
+    p.write_text(json.dumps({"fees": "cheap"}))
+    assert ff.main([str(p)]) == 2
+    assert "fees" in capsys.readouterr().err
+
+
+def test_missing_nested_key_names_path(tmp_path, capsys):
+    p = tmp_path / "nested.json"
+    p.write_text(json.dumps({"fees": {"standard_monthly_fee": 30000, "months": 18}}))
+    assert ff.main([str(p)]) == 2
+    assert "fees.cash_monthly_fee" in capsys.readouterr().err
+
+
+def test_zero_post_money_exits_2(tmp_path, capsys):
+    p = tmp_path / "zero.json"
+    p.write_text(json.dumps({"fees": {"standard_monthly_fee": 30000, "cash_monthly_fee": 12000, "months": 18},
+                             "valuation": {"post_money": 0}}))
+    assert ff.main([str(p)]) == 2
+    assert "valuation.post_money" in capsys.readouterr().err
+
+
+def test_cash_above_standard_exits_2(tmp_path, capsys):
+    p = tmp_path / "swap.json"
+    p.write_text(json.dumps({"fees": {"standard_monthly_fee": 10, "cash_monthly_fee": 20, "months": 1}}))
+    assert ff.main([str(p)]) == 2
+    assert "error:" in capsys.readouterr().err
+
+
+def test_example_exit_code(capsys):
+    assert ff.main([str(HERE / "examples" / "fees-for-equity-input.json")]) == 0
+
+
 def test_example():
     spec = json.loads((HERE / "examples" / "fees-for-equity-input.json").read_text())
     _, res = ff.report(spec)

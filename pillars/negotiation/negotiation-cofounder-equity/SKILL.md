@@ -34,6 +34,8 @@ python scripts/fees_for_equity.py examples/fees-for-equity-input.json
 python scripts/fees_for_equity.py examples/fees-for-equity-input.json --json
 ```
 
+Exit codes: 1 when the report has warnings, 0 otherwise; 2 for input errors (one-line message on stderr).
+
 Input keys: `fees`, `valuation.post_money`, `risk_premium_multiple`, `dilution_retained`, optional `convertible_accrual.cap_post_money`, `vesting` (total_shares, months, cliff_months, as_of_month), `leaver` (type good or bad, fmv_per_share, cost_per_share, treatment of vested and unvested shares).
 
 ## Checklist

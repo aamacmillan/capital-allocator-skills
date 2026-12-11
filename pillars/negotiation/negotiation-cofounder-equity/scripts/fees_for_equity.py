@@ -26,15 +26,69 @@ Maths:
   stake at exit after dilution = proposed x dilution_retained
   vested(m) = 0 before the cliff, else total x min(m, months) / months
   convertible accrual stake = forgone fees / cap (post-money SAFE arithmetic)
+Usage:
+  python scripts/fees_for_equity.py examples/fees-for-equity-input.json [--json]
+Exit codes: 1 if the report has warnings, else 0; 2 = input error (message on stderr)
 """
 import argparse
 import json
 import sys
 
 
+class InputError(Exception):
+    "Bad input: missing key, wrong type or impossible value."
+
+
+def require(obj, key, where):
+    if not isinstance(obj, dict):
+        raise InputError(f"{where or 'input'} must be an object, got {type(obj).__name__}")
+    if key not in obj:
+        raise InputError(f"missing key {where}.{key}" if where else f"missing key {key}")
+    return obj[key]
+
+
+def num(val, where, positive=False):
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise InputError(f"{where} must be a number, got {type(val).__name__}")
+    if positive and val <= 0:
+        raise InputError(f"{where} must be positive, got {val}")
+    return float(val)
+
+
+def validate(spec):
+    if not isinstance(spec, dict):
+        raise InputError(f"top level must be a JSON object, got {type(spec).__name__}")
+    f = require(spec, "fees", "")
+    num(require(f, "standard_monthly_fee", "fees"), "fees.standard_monthly_fee", positive=True)
+    num(require(f, "cash_monthly_fee", "fees"), "fees.cash_monthly_fee")
+    num(require(f, "months", "fees"), "fees.months", positive=True)
+    if spec.get("valuation") is not None:
+        num(require(spec["valuation"], "post_money", "valuation"), "valuation.post_money", positive=True)
+    for k in ("risk_premium_multiple", "dilution_retained"):
+        if k in spec:
+            num(spec[k], k)
+    if spec.get("convertible_accrual") is not None:
+        num(require(spec["convertible_accrual"], "cap_post_money", "convertible_accrual"),
+            "convertible_accrual.cap_post_money", positive=True)
+    if spec.get("vesting") is not None:
+        v = spec["vesting"]
+        num(require(v, "total_shares", "vesting"), "vesting.total_shares", positive=True)
+        num(require(v, "months", "vesting"), "vesting.months", positive=True)
+        for k in ("cliff_months", "as_of_month"):
+            if k in v:
+                num(v[k], f"vesting.{k}")
+    if spec.get("leaver") is not None:
+        lv = spec["leaver"]
+        t = require(lv, "type", "leaver")
+        if t not in ("good", "bad"):
+            raise InputError("leaver.type must be good or bad")
+        num(require(lv, "fmv_per_share", "leaver"), "leaver.fmv_per_share")
+        num(require(lv, "cost_per_share", "leaver"), "leaver.cost_per_share")
+
+
 def forgone(standard, cash, months):
     if cash > standard:
-        raise ValueError("cash fee exceeds standard fee; nothing is forgone")
+        raise InputError("fees.cash_monthly_fee exceeds fees.standard_monthly_fee; nothing is forgone")
     return (standard - cash) * months
 
 
@@ -64,6 +118,7 @@ def leaver_value(total, vest_months, cliff, m, lv):
 
 
 def report(spec):
+    validate(spec)
     cur = spec.get("currency", "USD")
     res, L = {"warnings": []}, ["# Fees-for-equity model", "", "Deterministic output of fees_for_equity.py. Not legal, tax or investment advice.", ""]
     if spec.get("fees"):
@@ -108,9 +163,26 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as fh:
-        spec = json.load(fh)
-    md, res = report(spec)
+    try:
+        with open(a.model) as fh:
+            spec = json.load(fh)
+    except FileNotFoundError:
+        print(f"error: fees_for_equity.py: cannot open {a.model}: file not found", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: fees_for_equity.py: cannot open {a.model}: it is a directory", file=sys.stderr)
+        return 2
+    except PermissionError:
+        print(f"error: fees_for_equity.py: cannot open {a.model}: permission denied", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"error: fees_for_equity.py: invalid JSON in {a.model} at line {e.lineno} column {e.colno}: {e.msg}", file=sys.stderr)
+        return 2
+    try:
+        md, res = report(spec)
+    except InputError as e:
+        print(f"error: fees_for_equity.py: {e}", file=sys.stderr)
+        return 2
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0
 
