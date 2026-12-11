@@ -69,11 +69,11 @@ def _run(tmp_path, capsys, text, name="model.json"):
 
 
 def test_missing_file_exits_2(tmp_path, capsys):
-    code = oc.main([str(tmp_path / "nope.json")])
+    path = str(tmp_path / "nope.json")
+    code = oc.main([path])
     err = capsys.readouterr().err
     assert code == 2
-    assert err.startswith("error:")
-    assert "Traceback" not in err
+    assert err == f"error: offer_compare.py: file not found: {path}\n"
 
 
 def test_invalid_json_exits_2_with_position(tmp_path, capsys):

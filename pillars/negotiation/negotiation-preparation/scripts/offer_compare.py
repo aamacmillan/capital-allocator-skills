@@ -244,8 +244,24 @@ def main(argv=None):
         with open(a.model) as fh:
             spec = json.load(fh)
         validate(spec)
-    except (InputError, FileNotFoundError, PermissionError, IsADirectoryError, json.JSONDecodeError) as exc:
+    except InputError as exc:
         print(f"error: offer_compare.py: {exc}", file=sys.stderr)
+        return 2
+    except FileNotFoundError:
+        print(f"error: offer_compare.py: file not found: {a.model}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: offer_compare.py: {a.model} is a directory", file=sys.stderr)
+        return 2
+    except PermissionError:
+        print(f"error: offer_compare.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"error: offer_compare.py: cannot read {a.model}: {exc.strerror or exc}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as exc:
+        print(f"error: offer_compare.py: invalid JSON in {a.model} at line {exc.lineno}, column {exc.colno}: {exc.msg}",
+              file=sys.stderr)
         return 2
     md, res = report(spec)
     print(json.dumps(res, indent=2) if a.json else md)

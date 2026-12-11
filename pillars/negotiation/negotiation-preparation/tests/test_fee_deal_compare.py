@@ -136,11 +136,11 @@ def test_clean_input_exit_0(tmp_path, capsys):
 
 
 def test_missing_file_exits_2(tmp_path, capsys):
-    code = fc.main([str(tmp_path / "nope.json")])
+    path = str(tmp_path / "nope.json")
+    code = fc.main([path])
     err = capsys.readouterr().err
     assert code == 2
-    assert err.startswith("error: fee_deal_compare.py:")
-    assert "Traceback" not in err
+    assert err == f"error: fee_deal_compare.py: file not found: {path}\n"
 
 
 def test_invalid_json_exits_2(tmp_path, capsys):

@@ -66,10 +66,10 @@ def test_example():
 
 
 def test_missing_file_clean_error(tmp_path, capsys):
-    assert rb.main([str(tmp_path / "nope.json")]) == 2
+    path = str(tmp_path / "nope.json")
+    assert rb.main([path]) == 2
     err = capsys.readouterr().err
-    assert err.startswith("error: rebalance.py:")
-    assert "Traceback" not in err
+    assert err == f"error: rebalance.py: file not found: {path}\n"
 
 
 def test_invalid_json_clean_error(tmp_path, capsys):

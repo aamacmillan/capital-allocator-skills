@@ -170,8 +170,24 @@ def main(argv=None):
             raise InputError("top level must be a JSON object")
         validate(spec)
         md, res = report(spec)
-    except (InputError, FileNotFoundError, PermissionError, IsADirectoryError, json.JSONDecodeError) as e:
+    except InputError as e:
         print(f"error: rebalance.py: {e}", file=sys.stderr)
+        return 2
+    except FileNotFoundError:
+        print(f"error: rebalance.py: file not found: {a.model}", file=sys.stderr)
+        return 2
+    except IsADirectoryError:
+        print(f"error: rebalance.py: {a.model} is a directory", file=sys.stderr)
+        return 2
+    except PermissionError:
+        print(f"error: rebalance.py: permission denied: {a.model}", file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"error: rebalance.py: cannot read {a.model}: {e.strerror or e}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"error: rebalance.py: invalid JSON in {a.model} at line {e.lineno}, column {e.colno}: {e.msg}",
+              file=sys.stderr)
         return 2
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0
