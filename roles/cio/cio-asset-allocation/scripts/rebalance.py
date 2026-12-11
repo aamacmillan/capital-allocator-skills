@@ -21,10 +21,61 @@ Rules and limits: illiquid holdings never trade, so an overweight illiquid
 sleeve (the denominator effect) shows up as residual drift elsewhere and is
 reported, never hidden. Trades ignore costs, taxes, minimum sizes and
 settlement; round them in execution, not here.
+
+Usage:
+  python3 rebalance.py model.json [--json]
+
+Exit codes: 1 when an asset stays outside its band or a negative position
+would result; 2 = input error (message on stderr).
 """
 import argparse
 import json
 import sys
+
+
+class InputError(ValueError):
+    pass
+
+
+def require(obj, key, where):
+    if not isinstance(obj, dict):
+        raise InputError(f"{where or 'input'} must be an object, got {type(obj).__name__}")
+    if key not in obj:
+        raise InputError(f"missing key {where + '.' if where else ''}{key}")
+    return obj[key]
+
+
+def num(value, where, positive=False):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise InputError(f"{where} must be a number, got {value!r}")
+    if positive and value <= 0:
+        raise InputError(f"{where} must be positive, got {value}")
+    return float(value)
+
+
+def validate(spec):
+    holdings = require(spec, "holdings", "")
+    if not isinstance(holdings, list) or not holdings:
+        raise InputError("holdings must be a non-empty list")
+    for i, h in enumerate(holdings):
+        where = f"holdings[{i}]"
+        name = require(h, "name", where)
+        if not isinstance(name, str) or not name:
+            raise InputError(f"{where}.name must be a non-empty string")
+        num(require(h, "value", where), where + ".value")
+        num(require(h, "target", where), where + ".target")
+        if "band" in h:
+            num(h["band"], where + ".band", positive=True)
+        if "liquid" in h and not isinstance(h["liquid"], bool):
+            raise InputError(f"{where}.liquid must be a boolean")
+    if "cash_flow" in spec:
+        num(spec["cash_flow"], "cash_flow")
+    if "mode" in spec and spec["mode"] not in ("bands", "full"):
+        raise InputError("mode must be bands or full")
+    if "rebalance_to" in spec and spec["rebalance_to"] not in ("target", "edge"):
+        raise InputError("rebalance_to must be target or edge")
+    if "currency" in spec and not isinstance(spec["currency"], str):
+        raise InputError("currency must be a string")
 
 
 def plan(holdings, cash_flow=0.0, mode="bands", rebalance_to="target"):
@@ -34,19 +85,21 @@ def plan(holdings, cash_flow=0.0, mode="bands", rebalance_to="target"):
     band = {h["name"]: float(h.get("band", 0.05)) for h in holdings}
     liquid = {h["name"]: bool(h.get("liquid", True)) for h in holdings}
     if abs(sum(t.values()) - 1) > 1e-9:
-        raise ValueError(f"targets sum to {sum(t.values()):.4f}, not 1")
+        raise InputError(f"targets sum to {sum(t.values()):.4f}, not 1")
     if mode not in ("bands", "full") or rebalance_to not in ("target", "edge"):
-        raise ValueError("mode must be bands|full and rebalance_to target|edge")
+        raise InputError("mode must be bands|full and rebalance_to target|edge")
     before_total = sum(v.values())
+    if before_total <= 0:
+        raise InputError("holdings values must sum to a positive total")
     total = before_total + cash_flow
     if total <= 0:
-        raise ValueError("total after cash flow must be positive")
+        raise InputError("total after cash flow must be positive")
     w0 = {n: v[n] / before_total for n in names}
     breached = [n for n in names if abs(w0[n] - t[n]) > band[n] + 1e-12]
     trades = {n: 0.0 for n in names}
     liq = [n for n in names if liquid[n]]
     if not liq:
-        raise ValueError("no liquid holdings to trade")
+        raise InputError("no liquid holdings to trade")
     illiquid_value = sum(v[n] for n in names if not liquid[n])
     if mode == "full":
         tl = sum(t[n] for n in liq)
@@ -67,7 +120,7 @@ def plan(holdings, cash_flow=0.0, mode="bands", rebalance_to="target"):
             for n in rest:
                 trades[n] = balance * (t[n] / tr if tr else 1 / len(rest))
         elif abs(balance) > 1e-6:
-            raise ValueError("no unbreached liquid asset can absorb the balance; use mode full")
+            raise InputError("no unbreached liquid asset can absorb the balance; use mode full")
     after = {n: v[n] + trades[n] for n in names}
     negative = [n for n in names if after[n] < -1e-6]
     w1 = {n: after[n] / total for n in names}
@@ -110,9 +163,16 @@ def main(argv=None):
     ap.add_argument("model")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    with open(a.model) as f:
-        spec = json.load(f)
-    md, res = report(spec)
+    try:
+        with open(a.model) as f:
+            spec = json.load(f)
+        if not isinstance(spec, dict):
+            raise InputError("top level must be a JSON object")
+        validate(spec)
+        md, res = report(spec)
+    except (InputError, FileNotFoundError, PermissionError, IsADirectoryError, json.JSONDecodeError) as e:
+        print(f"error: rebalance.py: {e}", file=sys.stderr)
+        return 2
     print(json.dumps(res, indent=2) if a.json else md)
     return 1 if res["warnings"] else 0
 

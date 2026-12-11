@@ -61,6 +61,8 @@ See [examples/allocation-worked-example.md](examples/allocation-worked-example.m
 
 `python3 scripts/rebalance.py examples/rebalance-input.json [--json]`. Input format and rules are in the script header. Exit code 1 when an asset stays outside its band or a negative position would result.
 
+- Exit codes: 1 when an asset stays outside its band or a negative position would result; 2 for input errors (one-line message on stderr).
+
 ## References
 
 - Brinson, Hood and Beebower, "Determinants of Portfolio Performance", Financial Analysts Journal (1986), and the follow-up discussion in Ibbotson and Kaplan, "Does Asset Allocation Policy Explain 40, 90, or 100 Percent of Performance?", Financial Analysts Journal (2000). Read both before quoting a percentage.
